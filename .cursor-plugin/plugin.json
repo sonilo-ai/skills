@@ -1,7 +1,7 @@
 {
   "name": "sonilo",
   "displayName": "Sonilo",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "description": "Licensed music, sound effects, dubbing and audio ducking for your videos, from Sonilo's hosted MCP server (OAuth sign-in, no API key) and the skills that tell the agent which tool to call.",
   "author": {
     "name": "Sonilo AI",
