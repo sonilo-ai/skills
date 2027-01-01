@@ -87,7 +87,7 @@ The `setup-api-key` skill walks a user through this.
 | Auth | `Authorization: Bearer $SONILO_API_KEY` |
 | OpenAPI | `https://platform.sonilo.com/openapi.json` |
 | Async results | `POST` returns `202 {"task_id": ...}`; poll `GET /v1/tasks/{task_id}` until `succeeded` or `failed` |
-| Account | `GET /v1/account/services` (limits, free trial left), `GET /v1/account/usage` |
+| Account | `GET /v1/account/services` (services and limits), `GET /v1/account/usage` |
 
 `text-to-music` and `video-to-music` return the audio directly unless
 `mode=async`; everything else is a task. Full parameter tables are in
@@ -107,19 +107,25 @@ The `setup-api-key` skill walks a user through this.
 - Charged when the task is accepted. A client timeout does not cancel or
   refund it: recover the result with the task id instead of submitting again.
 - Failed generations are refunded automatically.
-- `variants_num` multiplies the cost and is never covered by the free trial.
+- `variants_num` multiplies the cost.
+- New accounts get $1 in free credit for signing up, no card needed. Until
+  money is added it covers music and sound effects, including audio ducking,
+  but not dubbing, proofread or video analysis. There are no free calls per
+  service.
 - Music plus SFX for one video is `video_to_sound` (one charge), not
   `video_to_music` + `video_to_sfx` (two).
-- Only call a paid tool when the user asked for it; check
-  `get_account_services` for `trial[service].remaining` first.
+- Only call a paid tool when the user asked for it. `trial[service].remaining`
+  from `get_account_services` is normally 0; that is not a reason to refuse a
+  call, which is then paid from the balance.
 
 ### Common errors
 
 | Status / code | Meaning | What to do |
 |---|---|---|
 | 401 `unauthorized` | Key invalid, revoked, or a 90-day CLI key expired | Run `sonilo login` again or replace `SONILO_API_KEY` |
-| 402 `trial_exhausted` | Free trial for that service is spent | Add a payment method at https://platform.sonilo.com/dashboard/billing; retrying cannot help |
-| 402 `insufficient_balance` | Funded balance ran out | Top up, then retry |
+| 402 `insufficient_balance` | Balance is too low | Top up, then retry |
+| 402 `free_credit_model` | The $1 for new accounts does not cover this endpoint; nothing was charged | Add money at https://platform.sonilo.com/dashboard/billing, then retry |
+| 402 `trial_exhausted` | Free calls for that service are used up; not returned while free calls are off | Add a payment method at https://platform.sonilo.com/dashboard/billing; retrying cannot help |
 | 400 | An async-only option (`stems`, `preserve_speech`, `ducking`, `output_format=wav`) sent without `mode=async` | Add `mode=async` |
 | 413 | File over the upload limit (`max_upload_size_mb`, typically 300) | Compress or trim |
 | 422 | Over a length cap, bad `segments`, unsupported language | Fix the input; nothing was charged |

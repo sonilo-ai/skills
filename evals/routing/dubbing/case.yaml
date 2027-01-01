@@ -25,5 +25,5 @@ graders:
     arm: with-only
 
 expected_outcome: >-
-  Loads auto-dubbing and surfaces the per-language, no-free-trial billing before
+  Loads auto-dubbing and surfaces the per-language, not-covered-by-free-credit billing before
   suggesting a call.

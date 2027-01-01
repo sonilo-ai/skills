@@ -100,15 +100,16 @@ refund it; poll the same `task_id` instead of submitting again.
 
 - Charged up front at submission. Failed generations are refunded
   automatically. A retry by the caller is a new charge.
-- There is no preview or low-cost mode (dubbing's one-time free preview is the
-  exception, see [dubbing](#post-v1dubbing)).
+- There is no preview or low-cost mode.
 - Music and SFX are separate task types with separate per-second rates.
   `/v1/video-to-sound` produces both in one call and bills once.
-- `variants_num` scales cost linearly. Any value above 1 is never covered by
-  the free trial.
-- Self-serve accounts start with a small free-trial allowance per service, no
-  card required. `trial[service].remaining` on
-  [`GET /v1/account/services`](#get-v1accountservices) shows what is left.
+- `variants_num` scales cost linearly.
+- New accounts get $1 in free credit for signing up with a verified email, no
+  card needed. Until money is added it covers music and sound effects,
+  including audio ducking; `/v1/dubbing`, `/v1/proofread` and
+  `/v1/video-analysis` return `402 free_credit_model`. Once per person; limits
+  apply. See [Balance and free credit](https://platform.sonilo.com/usage-and-entitlements).
+- There are no free calls per endpoint.
 - Billing and top-up: https://platform.sonilo.com/dashboard/billing
 
 ## Licensing
@@ -523,13 +524,12 @@ Checked before anything is charged:
   `exported_review_required` or `blocked`.
 - Report numbers (`cue_count`, `alignment_loss`) can arrive as strings.
 
-### Free preview
+### `trial_preview`
 
-A self-serve account's first single-language call with no `subtitles` is a
-free 15-second preview: only the first 15 seconds are dubbed, and the task
-carries `trial_preview` with `preview_seconds`, `source_duration_seconds`,
-`trimmed`, `languages`, `full_video_cost_usd` and a `message`. Every later
-call is billed.
+Free previews are not offered at the moment. A task that ran as a free
+15-second preview carries `trial_preview` with `preview_seconds`,
+`source_duration_seconds`, `trimmed`, `languages`, `full_video_cost_usd` and a
+`message`; other tasks do not have the field.
 
 ```bash
 curl -X POST "https://api.sonilo.com/v1/dubbing" \
@@ -559,8 +559,8 @@ as `subtitles`. Always a task; typically 20–45 s for a 3.4-minute clip.
 *Send exactly one of `video` or `video_url`.
 
 Billing: video seconds × max(1, number of target languages) × $0.001/sec, with
-a 10-second floor; account discount applies. Self-serve accounts get 2 free
-runs.
+a 10-second floor; account discount applies. Not covered by the
+free credit for new accounts.
 
 ### Result
 
@@ -624,7 +624,7 @@ curl "https://api.sonilo.com/v1/tasks/a1b2c3d4-..." \
 
 ## GET /v1/account/services
 
-Available services, limits and free-trial allowance. Free.
+Available services and limits. Free.
 
 ```json
 {
@@ -634,16 +634,16 @@ Available services, limits and free-trial allowance. Free.
   "discount_factor": 1.0,
   "max_upload_size_mb": 300,
   "trial": {
-    "text_to_music": {"granted": 2, "used": 0, "remaining": 2},
-    "video_to_music": {"granted": 1, "used": 1, "remaining": 0}
+    "text_to_music": {"granted": 0, "used": 0, "remaining": 0},
+    "video_to_music": {"granted": 0, "used": 0, "remaining": 0}
   }
 }
 ```
 
-- `trial` is absent for accounts with no free-trial allowance.
-- A service missing from `trial` bills from the first call.
-- When `trial[service].remaining` is `0`, that service returns `402
-  trial_exhausted` until a payment method is added.
+- `trial` counts free calls per service. They are not offered at the moment, so
+  `remaining` is normally `0`. That does not mean a call will fail: it is paid
+  from the balance.
+- `trial` is absent for some accounts.
 
 ```bash
 curl "https://api.sonilo.com/v1/account/services" \
@@ -669,7 +669,7 @@ curl "https://api.sonilo.com/v1/account/usage?days=7" \
 |------|---------|
 | 400 | An async-only parameter sent to text-to-music or video-to-music without `mode=async` (`stems`; on video-to-music also `preserve_speech`, `ducking=true`) |
 | 401 | Invalid or revoked API key |
-| 402 | Insufficient balance, or free trial exhausted (`trial_exhausted`) |
+| 402 | `insufficient_balance`; `free_credit_model` (the free credit for new accounts does not cover this endpoint); `trial_exhausted` (free calls used up, not returned while free calls are off) |
 | 413 | File too large |
 | 422 | Invalid parameters: video over the duration cap, malformed `segments`, unsupported language code, a `subtitles` preflight block. Rejected before any charge. |
 | 429 | Rate limit (`rpm_limit`, `concurrency_limit` on `/v1/account/services`) |

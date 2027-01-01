@@ -158,4 +158,4 @@ Every tool here is async on the backend already; a long generation can still exc
 
 ## Error Handling
 
-Common errors: `401` invalid key, `402` insufficient balance / trial exhausted, `413` file too large, `422` invalid parameters or malformed `segments`, `429` rate limit. See the [account](../account) skill.
+Common errors: `401` invalid key, `402` insufficient balance, `413` file too large, `422` invalid parameters or malformed `segments`, `429` rate limit. See the [account](../account) skill.

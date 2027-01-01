@@ -1,6 +1,6 @@
 ---
 name: proofread
-description: Transcribe a video with Sonilo and translate the transcript into editable .srt files — one per target language, plus the detected source language — so the wording can be read and corrected before anything is dubbed. Nothing is spoken and no video is produced; this is the step before dubbing, and the corrected files go back to the dubbing tool as subtitles so the dub speaks exactly the approved lines. Use when the user wants to review, approve or fix the translation before dubbing, wants editable subtitles or a transcript of a video, or wants the dub to say their exact wording. Billed per target language (a transcript-only run counts as one), with 2 free-trial runs on self-serve accounts — confirm the language list with the user before calling.
+description: Transcribe a video with Sonilo and translate the transcript into editable .srt files — one per target language, plus the detected source language — so the wording can be read and corrected before anything is dubbed. Nothing is spoken and no video is produced; this is the step before dubbing, and the corrected files go back to the dubbing tool as subtitles so the dub speaks exactly the approved lines. Use when the user wants to review, approve or fix the translation before dubbing, wants editable subtitles or a transcript of a video, or wants the dub to say their exact wording. Billed per target language (a transcript-only run counts as one) — confirm the language list with the user before calling.
 license: MIT
 compatibility: "Requires Sonilo through either transport — the MCP server connected, or the `sonilo` CLI installed and signed in — plus credentials: a `sonilo login` sign-in, the hosted OAuth plugin, or SONILO_API_KEY. See the setup-api-key skill."
 allowed-tools: Bash, Read, Write, mcp__sonilo__*
@@ -19,7 +19,7 @@ pipeline's own translation.
 
 > **Setup:** See the [setup-api-key](../setup-api-key) skill.
 
-> ⚠️ **Cost — read before calling:** this is billed **per target language** — video seconds × the number of target languages, at $0.001/sec with a 10-second billing floor. A transcript-only request (no `languages`) counts as one. Self-serve accounts get **2 free-trial runs**; after that it bills normally. Confirm the exact language list with the user before calling; do not guess a long list "to be helpful."
+> ⚠️ **Cost — read before calling:** this is billed **per target language** — video seconds × the number of target languages, at $0.001/sec with a 10-second billing floor. A transcript-only request (no `languages`) counts as one. The $1 free credit for new accounts does not cover it: until money is added, the call fails with `402 free_credit_model` and nothing is charged. Confirm the exact language list with the user before calling; do not guess a long list "to be helpful."
 
 ## When to reach for this
 
@@ -294,8 +294,6 @@ each language's lines re-timed against the delivered audio).
   [video-to-sfx](../video-to-sfx)) and it is not
   [video-analysis](../video-analysis), which briefs the *sound* of a video. This
   one only reads out the words.
-- Check `get_account_services` (see the [account](../account) skill) if you are
-  unsure whether the account's 2 free runs remain before calling.
 
 ## Recovering a Timed-Out Call
 
@@ -328,7 +326,8 @@ they expire.
 
 ## Error Handling
 
-Common errors: `401` invalid key, `402` insufficient balance / trial exhausted,
+Common errors: `401` invalid key, `402` insufficient balance, or not covered by
+the free credit (`free_credit_model`),
 `413` file too large, `422` invalid parameters (an unsupported language code,
 both or neither of `video_path`/`video_url`, a non-https `video_url`), `429`
 rate limit. An unsupported language code is a `422` before anything is charged.
@@ -347,4 +346,4 @@ no speech in it — re-running the same clip cannot fix that.
 
 A `503` means proofread is temporarily disabled server-side; it is not a key or
 balance problem and no retry loop will fix it. See the [account](../account)
-skill to check trial/usage before a call.
+skill for account status and usage.

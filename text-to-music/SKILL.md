@@ -16,7 +16,7 @@ content, and advertising.
 
 > **Setup:** See the [setup-api-key](../setup-api-key) skill to connect the Sonilo MCP server and authenticate — `sonilo login` (no key) or `SONILO_API_KEY`.
 
-> ⚠️ **Cost:** this tool makes an API call that may incur charges. Only call it when the user has actually asked for a generation. Check `get_account_services` (see the [account](../account) skill) if you're unsure whether free-trial runs remain.
+> ⚠️ **Cost:** this tool makes an API call that may incur charges. Only call it when the user has actually asked for a generation. See the [account](../account) skill for what the free credit for new accounts covers.
 
 > **Scoring a video instead?** Use [video-to-music](../video-to-music) — it matches pacing, motion, and emotion to the actual cut, which a text prompt cannot do.
 
@@ -94,7 +94,7 @@ curl -X POST "https://api.sonilo.com/v1/text-to-music" \
 |-----------|------|---------|-------|
 | `prompt` | string | — | Required. 1–1000 chars. |
 | `duration` | int | inferred from the prompt | Optional, 5–360 seconds. Omit it when the user names no length — Sonilo reads one out of the prompt, so a "short jingle" comes back short and a "full-length closing-credits piece" comes back long. **A vague prompt infers a long track ("lofi" alone resolves to about 180 seconds) and you are billed for it**, so ask the user for a length when the cost matters. |
-| `variants_num` | int | `1` | 1–10. Generates that many distinct creative directions in one request — different takes, not re-renders of one. **Cost scales linearly with the count, and any value above 1 is never covered by the free trial**, so confirm the number with the user first. Above 1 writes one file per variant and forces the backend's async mode. |
+| `variants_num` | int | `1` | 1–10. Generates that many distinct creative directions in one request — different takes, not re-renders of one. **Cost scales linearly with the count**, so confirm the number with the user first. Above 1 writes one file per variant and forces the backend's async mode. |
 | `output_format` | string | `m4a` | `m4a` or `wav`. `wav` triggers the backend's async mode internally — no user-facing "mode" param needed. |
 | `stems` | bool | `false` | **Free.** Additionally splits each generated track into four separated instrument tracks — `drums`, `bass`, `vocals`, `other` — returned alongside the untouched full mix. Async-only on REST (`stems=true` without `mode=async` is a `400`). See [Stems](#stems). |
 | `output_directory` | string | `SONILO_MCP_BASE_PATH` | Absolute, or relative to the base path. |
@@ -157,7 +157,7 @@ auto-refund, but your own retry is a new charge.
 
 - **If the user has a finished video, you are in the wrong skill.** [video-to-music](../video-to-music) syncs to the actual cut instead of producing a generic track of matching length.
 - **Duration is optional, and a guess is worse than leaving it out.** Pass the length the user named. If they named none, omit `duration` and Sonilo reads one out of the prompt — but a vague prompt resolves long ("lofi" alone is about 180 s) and is billed at that length, so ask first when cost matters.
-- **Several takes in one go:** `variants_num=3` returns three distinct directions for one request instead of three re-rolls. It costs 3×, and it is never free-trial covered — say the price before calling.
+- **Several takes in one go:** `variants_num=3` returns three distinct directions for one request instead of three re-rolls. It costs 3× — say the price before calling.
 - **User wants the track's instruments as separate files** (to remix, re-balance, or drop one)? `stems=true` — it's free, but async-only and not on every surface yet; see [Stems](#stems).
 - **Content restriction:** prompts cannot reference specific artists, bands, or copyrighted lyrics.
 
@@ -176,4 +176,4 @@ see the [task-recovery](../task-recovery) skill.
 
 ## Error Handling
 
-Common errors: `401` invalid key, `402` insufficient balance / trial exhausted, `422` invalid parameters (e.g. duration out of range), `429` rate limit. See the [account](../account) skill to check trial/usage before a call.
+Common errors: `401` invalid key, `402` insufficient balance, `422` invalid parameters (e.g. duration out of range), `429` rate limit. See the [account](../account) skill for account status and usage.

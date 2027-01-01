@@ -125,4 +125,4 @@ Saved in the requested `audio_format` (`.wav`/`.mp3`/`.flac`, or `.m4a` for the 
 
 ## Error Handling
 
-Common errors: `401` invalid key, `402` insufficient balance / trial exhausted, `422` invalid parameters (e.g. duration out of range), `429` rate limit. See the [account](../account) skill.
+Common errors: `401` invalid key, `402` insufficient balance, `422` invalid parameters (e.g. duration out of range), `429` rate limit. See the [account](../account) skill.

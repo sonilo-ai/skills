@@ -120,4 +120,4 @@ A single file: a `.wav` if the voice input was audio, or a `.mp4` (ducked mix re
 
 ## Error Handling
 
-Common errors: `401` invalid key, `402` insufficient balance / trial exhausted, `413` file too large, `422` invalid parameters, `429` rate limit. See the [account](../account) skill.
+Common errors: `401` invalid key, `402` insufficient balance, `413` file too large, `422` invalid parameters, `429` rate limit. See the [account](../account) skill.
