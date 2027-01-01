@@ -1,6 +1,6 @@
 ---
 name: account
-description: Check the Sonilo account's available services, rate limits, free-trial allowance, and usage/billing history. Use before calling a paid Sonilo tool to confirm it's available and whether free-trial runs remain, or when the user asks about their Sonilo usage, limits, or billing.
+description: Check the Sonilo account's available services, rate limits, and usage/billing history. Use before calling a paid Sonilo tool to confirm it's available, or when the user asks about their Sonilo usage, limits, or billing.
 license: MIT
 compatibility: "Requires Sonilo through either transport — the MCP server connected, or the `sonilo` CLI installed and signed in — plus credentials: a `sonilo login` sign-in, the hosted OAuth plugin, or SONILO_API_KEY. See the setup-api-key skill."
 allowed-tools: Bash, Read, Write, mcp__sonilo__*
@@ -62,7 +62,7 @@ sonilo account
 sonilo usage --days 7
 ```
 
-`sonilo account` prints the account JSON to stdout and, when the account has a free-trial allowance, one summary line to stderr (`Free trial: text-to-music 1/2 left, ...`) — so `sonilo account | jq .trial` still sees clean JSON.
+`sonilo account` prints the account JSON to stdout and, when the response has a `trial` field, one summary line to stderr (`Free trial: text-to-music 0/0 left, ...`) — so `sonilo account | jq .trial` still sees clean JSON.
 
 ### cURL (raw REST API, no MCP host)
 
@@ -75,7 +75,7 @@ curl "https://api.sonilo.com/v1/account/usage?days=7" -H "Authorization: Bearer 
 
 | Tool | Description |
 |------|-------------|
-| `get_account_services()` | Available services, rate/concurrency limits, discount factor, max video upload size, and (if the account has one) free-trial allowance per service. |
+| `get_account_services()` | Available services, rate/concurrency limits, discount factor, and max video upload size. |
 | `get_usage(days=30)` | Usage summary and per-day breakdown. `days` is 1–365. |
 
 ## `get_account_services` Response Shape
@@ -88,21 +88,21 @@ curl "https://api.sonilo.com/v1/account/usage?days=7" -H "Authorization: Bearer 
   "discount_factor": 1.0,
   "max_upload_size_mb": 300,
   "trial": {
-    "text_to_music": {"granted": 2, "used": 0, "remaining": 2},
-    "video_to_music": {"granted": 1, "used": 1, "remaining": 0}
+    "text_to_music": {"granted": 0, "used": 0, "remaining": 0},
+    "video_to_music": {"granted": 0, "used": 0, "remaining": 0}
   }
 }
 ```
 
-- The `trial` key is **absent entirely** for accounts with no free-trial allowance — treat that as "bills normally," not as an error.
-- A `trial` object that's present but has **no entry for a given service** means that service has no free-trial allowance at all and bills from the first call. `dubbing` shows `granted: 1`, but that run is a **15-second preview** of the first single-language call, not a full translation — see the [auto-dubbing](../auto-dubbing) skill.
-- When `trial[service].remaining` is `0`, calling that service fails with a `402 trial_exhausted` error that no retry fixes.
+- `trial` counts free calls per service. They are not offered at the moment, so `remaining` is normally `0`. **That does not mean a call will fail** — it is paid from the account's balance.
+- The `trial` key is **absent entirely** for some accounts — treat that as "bills normally," not as an error.
+- New accounts get $1 in free credit for signing up, no card needed. Until money is added it covers music and sound effects, including audio ducking, but not `dubbing`, `proofread` or `analyze_video`. See [Balance and free credit](https://platform.sonilo.com/usage-and-entitlements).
 
 ## Workflow Tips
 
-- **Check before you generate.** Before calling any paid tool (`text_to_music`, `video_to_music`, `text_to_sfx`, `video_to_sfx`, `video_to_video_music`, `video_to_video_sfx`, `video_to_sound`, `video_to_video_sound`, `dubbing`, `proofread`, `audio_ducking`), call `get_account_services()` if you're unsure whether the account has free runs left. If `trial[service].remaining` is `0`, tell the user their free trial for that service is spent and that continuing needs a payment method — don't just attempt the call and surface a raw 402.
-- **`dubbing`'s free run is a 15-second preview**, not a full video: only the first single-language call without scripts is free, and it translates just the first 15 seconds. Several languages, scripts, and every later call are billed. See the [auto-dubbing](../auto-dubbing) skill's cost warning.
-- **`proofread` does have a free-trial allowance — 2 runs** — and, like `dubbing`, bills per language after that. See the [proofread](../proofread) skill.
+- **Check before you generate.** If you're unsure a paid tool is available on the account, call `get_account_services()` and look for it in `available_services`. Do not refuse a call because `trial[service].remaining` is `0`.
+- **A `402` needs money, not a retry.** `insufficient_balance` means the balance is too low. `free_credit_model` means the account is still on its $1 free credit, which does not cover `dubbing`, `proofread` or `analyze_video`; nothing was charged. Tell the user which one it is and that adding money at https://platform.sonilo.com/dashboard/billing fixes it.
+- **`trial_exhausted`** (`402`) means free calls were on for that service and are used up. It is not returned while free calls are off.
 - **Usage reconciliation:** if a generation timed out or failed, use `get_usage` to confirm whether the backend actually completed (and charged) it, rather than assuming nothing happened.
 - Rate-limited (`429`)? `get_account_services()` reports `rpm_limit` and `concurrency_limit` so you can tell the user what ceiling they hit.
 

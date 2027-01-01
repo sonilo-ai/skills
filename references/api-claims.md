@@ -32,7 +32,7 @@ Added 2026-08-16 with the endpoint itself; verified against the shipped backend 
 - [x] `mode` accepts `both` / `music` / `sfx`, default `both`, same price for all three. `music` returns only `segments` + `variations` (the pre-`mode` shape); `sfx` returns only the sound-design brief, in `segments` + `variations` (labels `"none"`); neither carries the `sfx_*` keys. An invalid `mode` = **422 reject**.
 - [x] `variants_num` **1-5**, billed per brief — narrower than the music endpoints' 1-10. `prompt` ≤ 2000 chars, and it steers the **analysis**, not the score.
 - [x] **10-second billing floor**: a fixed per-request output cost regardless of clip length, so a 3-second clip costs the same as a 10-second one.
-- [x] Free trial: 2 calls, self-serve accounts only (the platform default allowance).
+- [x] No free calls. Not covered by the $1 free credit for new accounts (`402 free_credit_model` until money is added).
 - [x] Async, worker-executed: `202` + `task_id`, result on `GET /v1/tasks/{id}`. Failure carries `error.code` `ANALYSIS_FAILED` and is refunded; `TRANSFER_FAILED`, `INVALID_PAYLOAD` and `GENERATION_FAILED` are also possible depending on where it broke.
 - [x] `503 "Video analysis is temporarily unavailable"` is a server-side kill switch (`PROMPT_SERVICE_ENABLED`), not an auth or balance problem. No retry loop fixes it.
 - [x] The variation prompts are **narrower than what the upstream produces** by product decision: `negative_prompt`, `thinking`, `structure_source` and the variation title/summary/tags are stripped before the envelope is built and are not recoverable from the task.
@@ -97,7 +97,7 @@ differences from the client sources. Not from an engineering conversation.
 - [x] **Billing: video seconds × max(1, number of target languages) at $0.001/sec, 10-second
   floor**, account discount applies. A transcript-only request (no `languages`) counts as **one**.
   Charged up front at submission; failed tasks are refunded.
-- [x] **Free trial: 2 calls**, self-serve accounts only — `dubbing`'s is 1, as a 15-second preview.
+- [x] **No free calls**, here or on `dubbing`. Neither is covered by the $1 free credit for new accounts (`402 free_credit_model` until money is added).
 - [x] Async: `202` `{"task_id", "status": "processing"}`, result on `GET /v1/tasks/{task_id}`.
   Typical wall time 20–45 s for a 3.4-minute clip with 2–6 languages, so the clients keep their
   ordinary wait default rather than dubbing's two-hour floor.
@@ -131,7 +131,7 @@ differences from the client sources. Not from an engineering conversation.
 
 ## Billing / general
 
-- [x] Charged up front at submission; **failed generations auto-refunded**. Caller retries = new charge. **No preview/low-cost mode.** Music + SFX = separate task types, separate per-second rates, separate prepay minute pools. `variants_num` scales v2m cost linearly; N>1 never covered by free trial.
+- [x] Charged up front at submission; **failed generations auto-refunded**. Caller retries = new charge. **No preview/low-cost mode.** Music + SFX = separate task types, separate per-second rates, separate prepay minute pools. `variants_num` scales v2m cost linearly.
 - [x] MCP vs REST — field names + numeric limits match. Three structural differences (⚠️ document, don't claim identity):
   1. MCP input = **`video_url` only**, no file upload
   2. MCP **always async** — no `mode` param; returns `task_id`, results via `get_generation_task` (named `get_sfx_task` on the local server)
@@ -152,7 +152,7 @@ differences from the client sources. Not from an engineering conversation.
 
 Recorded 2026-10-08 from sonilo-api-dashboard#407, ahead of its deploy. Until that ships the tool is not on the hosted server; every skill that names it is worded "when it is among the connected tools".
 
-- [x] **Hosted-only and free.** `create_upload_url(filename, size_bytes)` returns `upload_url`, `method` (`PUT`), `file_url`, `size_bytes`, `expires_in_seconds` and a `message`. No task, no charge, no trial use. The local `sonilo-mcp` has no such tool — it reads `video_path` itself.
+- [x] **Hosted-only and free.** `create_upload_url(filename, size_bytes)` returns `upload_url`, `method` (`PUT`), `file_url`, `size_bytes`, `expires_in_seconds` and a `message`. No task, no charge. The local `sonilo-mcp` has no such tool — it reads `video_path` itself.
 - [x] **The caller uploads, not the tool.** The bytes go in one HTTP PUT straight to storage (`curl -T <path> "<upload_url>"`); nothing passes through the MCP call.
 - [x] **Exact size is enforced by the signature**: a body whose length is not `size_bytes` is answered 403. Cap is the account's `max_upload_size_mb` (default 300 MB).
 - [x] **Extensions**: `.mp4 .mov .m4v .webm .mkv .avi .mp3 .wav .m4a .aac .flac .ogg .opus .srt .vtt`. Anything else is rejected before a URL is issued.

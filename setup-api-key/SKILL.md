@@ -116,7 +116,7 @@ account, CI, or an explicit preference for holding a key. Tell the user:
 
 > Get your Sonilo API key from the dashboard: https://platform.sonilo.com/dashboard/api-keys
 >
-> (Need an account? Sign up there first — self-serve accounts start with a few free generation runs on most endpoints, no card required.)
+> (Need an account? Sign up there first — new accounts get $1 in free credit for music and sound effects, no card needed.)
 >
 > Once you have a key (it looks like `sk-...`), tell me and I'll connect it — don't paste it directly into this chat if you can avoid it; I'll wire it into the MCP server config instead.
 
@@ -161,7 +161,7 @@ Both require the `uv` package manager (provides `uvx`) — if not already instal
 
 After connecting, call `get_account_services()`:
 
-- **Succeeds:** confirm Sonilo is configured and working. Mention `get_account_services()` also shows what free-trial runs remain per service.
+- **Succeeds:** confirm Sonilo is configured and working.
 - **Fails (401):** the credential is wrong. On this path that means a bad key — point back to the dashboard link in Step 1 and ask for a corrected one. If the user signed in with `sonilo login` instead, the key behind that sign-in has expired or been revoked: `sonilo login` again.
 - **No Sonilo tools appear at all:** the MCP server itself isn't connected — re-check Step 2's config location and confirm the host was restarted/reloaded.
 

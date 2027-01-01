@@ -73,7 +73,7 @@ If you would rather sign in ahead of time, add the same server to `~/.config/mus
 | [auto-dubbing](./auto-dubbing) | Dub a video into other languages with re-voiced speech (`dubbing`) |
 | [proofread](./proofread) | Transcribe a video and translate the transcript into editable `.srt` files — the review step before dubbing (`proofread`) |
 | [task-recovery](./task-recovery) | Recover the result of a timed-out generation using its task id (`get_sfx_task`, or `get_generation_task` on the hosted server) |
-| [account](./account) | Check available services, limits, free-trial allowance, and usage history (`get_account_services`, `get_usage`) |
+| [account](./account) | Check available services, limits, and usage history (`get_account_services`, `get_usage`) |
 | [audio-playback](./audio-playback) | Play a local audio file through the system's speakers (`play_audio`) |
 | [setup-api-key](./setup-api-key) | Guide through obtaining a Sonilo API key and connecting the Sonilo MCP server |
 
@@ -154,7 +154,7 @@ Every generation tool has a 1:1 SDK resource and CLI command (`audio_ducking`, t
 
 ## Billing
 
-Tools marked with a cost warning make an API call that may incur charges. Self-serve accounts start with a few free runs per service (no card required) — call `get_account_services` to check `trial[service].remaining` before a paid call. `dubbing`'s one free run is a **15-second preview** (first single-language call, no scripts); everything after that bills per language. See the [account](./account) skill.
+Tools marked with a cost warning make an API call that may incur charges. Sign up at [platform.sonilo.com](https://platform.sonilo.com) with a verified email and $1 is added to your balance, no card needed. Until you add money, it works for music and sound effects, including audio ducking, but not for video translation (`dubbing`), `proofread` or video analysis. Once per person; limits apply. See [Balance and free credit](https://platform.sonilo.com/usage-and-entitlements) and the [account](./account) skill.
 
 ## Commercial use
 

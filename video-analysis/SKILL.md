@@ -21,7 +21,7 @@ output is text, and the text is the input to the next call.
 
 > **Setup:** See the [setup-api-key](../setup-api-key) skill to connect the Sonilo MCP server and authenticate — `sonilo login` (no key) or `SONILO_API_KEY`.
 
-> ⚠️ **Cost:** this is a paid call, even though nothing is generated. Billing has a 10-second floor and `variants_num` is billed per brief, so 3 variations cost 3×. Only call it when the user has actually asked. Check `get_account_services` (see the [account](../account) skill) if you're unsure whether free-trial runs remain.
+> ⚠️ **Cost:** this is a paid call, even though nothing is generated. Billing has a 10-second floor and `variants_num` is billed per brief, so 3 variations cost 3×. Only call it when the user has actually asked. The $1 free credit for new accounts does not cover it (see the [account](../account) skill).
 
 ## When to reach for this
 
@@ -242,11 +242,12 @@ a brief you already own.
 
 ## Error Handling
 
-Common errors: `401` invalid key, `402` insufficient balance / trial exhausted,
+Common errors: `401` invalid key, `402` insufficient balance, or not covered by
+the free credit (`free_credit_model`),
 `413` file too large, `422` invalid parameters (video over the 480 s cap, a
 video with no video stream, `variants_num` outside 1–5, a `mode` other than
 `both`/`music`/`sfx`), `429` rate limit. A
 failed analysis carries `error.code` `ANALYSIS_FAILED` and is refunded. `503`
 means video analysis is temporarily disabled server-side — it is not a key or
 balance problem and no retry loop will fix it. See the [account](../account)
-skill to check trial/usage before a call.
+skill for account status and usage.
