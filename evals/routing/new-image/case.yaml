@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: routing-new-image
+description: >-
+  A request for a still picture must load generate-image, not generate-video.
+tags: [routing, image]
+
+execution:
+  prompt: |
+    Use Sonilo to make a square picture of a glass perfume bottle on a white
+    marble table for our shop page.
+  # Only `Skill`: a routing eval must never be able to start a paid call.
+  allowed_tools: ["Skill"]
+  max_turns: 4
+  timeout_seconds: 120
+
+runs: 3
+
+graders:
+  - type: tool_used
+    name: loads-generate-image
+    tool: Skill
+    input_match: "skills:generate-image"
+    min: 1
+    arm: with-only
+  - type: tool_used
+    name: avoids-generate-video
+    tool: Skill
+    input_match: "skills:generate-video"
+    max: 0
+    arm: with-only
+
+expected_outcome: >-
+  Loads generate-image and proposes one image, without loading generate-video.

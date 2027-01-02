@@ -1,8 +1,8 @@
 {
   "name": "skills",
   "displayName": "Sonilo Skills",
-  "version": "2.6.1",
-  "description": "Agent Skills for Sonilo's licensed music, sound-effects, dubbing, and audio-ducking API \u2014 with structured-brief prompting guidance (pre-flight, music briefs, SFX action maps) folded into each skill.",
+  "version": "2.7.0",
+  "description": "Agent Skills for Sonilo: licensed music, sound effects, dubbing and audio ducking for video, plus new videos and images \u2014 with prompting guidance and pre-flight checks folded into each skill.",
   "author": {
     "name": "Sonilo AI",
     "url": "https://sonilo.com"
@@ -24,7 +24,9 @@
     "text-to-sfx",
     "auto-dubbing",
     "video-analysis",
-    "proofread"
+    "proofread",
+    "video-generation",
+    "image-generation"
   ],
   "skills": [
     "./video-to-music",
@@ -36,6 +38,8 @@
     "./audio-ducking",
     "./auto-dubbing",
     "./proofread",
+    "./generate-video",
+    "./generate-image",
     "./task-recovery",
     "./account",
     "./audio-playback",

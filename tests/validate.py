@@ -46,6 +46,8 @@ except ImportError:  # pragma: no cover - exercised by environments, not tests
 ROOT = Path(__file__).resolve().parent.parent
 SURFACE = Path(__file__).resolve().parent / "tool_surface.json"
 DESCRIPTION_LIMIT = 1024  # Agent Skills spec
+# SDK methods the skills mention that are shaped like a tool name.
+SDK_METHODS = {"generate_async"}
 
 failures: list[str] = []
 notes: list[str] = []
@@ -120,10 +122,10 @@ def check_tool_names(surface: dict, docs: dict[Path, str]) -> None:
         # A call site looks like `tool_name(` — enough to distinguish a real
         # mention from prose using the same words.
         for name in sorted(set(re.findall(r"\b([a-z][a-z0-9_]{3,})\(", text))):
-            if name in known or "_" not in name:
+            if name in known or "_" not in name or name in SDK_METHODS:
                 continue
             # Only flag things shaped like our tools, not arbitrary code.
-            if re.match(r"^(text|video|audio|get|play|dubbing)_", name):
+            if re.match(r"^(text|video|audio|get|play|dubbing|generate|list|create|analyze)_", name):
                 fail(str(rel), f"mentions `{name}(` which exists on neither server")
 
     # The divergent-name trap: naming one server's tool without the other's.
@@ -138,6 +140,12 @@ def check_tool_names(surface: dict, docs: dict[Path, str]) -> None:
                 which = "local" if name in local_only else "hosted"
                 fail(str(rel), f"names `{name}` (the {which} server's name) without "
                                f"`{counterpart}` — the other half of the users have that one")
+        # `proofread` is also an ordinary word and a directory name here, so
+        # only a skill that shows the call has to name the hosted tool too.
+        if path.name == "SKILL.md" and re.search(r"(?<![\w.])proofread\(", text) \
+                and "generate_video_subtitles" not in text:
+            fail(str(rel), "calls `proofread(` (the local server's name) without "
+                           "`generate_video_subtitles`, its name on the hosted server")
 
 
 def check_parameters(surface: dict, docs: dict[Path, str]) -> None:

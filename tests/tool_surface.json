@@ -8,13 +8,18 @@
     "",
     "Two names for the same job are deliberate, not a typo: the local server calls the",
     "recovery tool get_sfx_task and the hosted one calls it get_generation_task. Any",
-    "skill naming one must name the other too, or it breaks for half the users."
+    "skill naming one must name the other too, or it breaks for half the users.",
+    "",
+    "The same goes for the subtitle tool: proofread on the local server,",
+    "generate_video_subtitles on the hosted one (the hosted server still answers to",
+    "proofread but no longer lists it). list_models, chat, generate_video,",
+    "generate_image and get_model_result exist on the hosted server only."
   ],
   "_generated": {
     "local_from": "sonilo-mcp 0.25.0 (PyPI)",
     "hosted_from": "sonilo-api-dashboard backend/app/mcp_server.py",
     "date": "2026-09-18",
-    "_note": "`subtitles` and `export_srt` on dubbing are on both surfaces as of sonilo-mcp 0.23.0. They differ in what a value may be: the hosted server has no filesystem and takes https URLs only, while the local one also takes a .srt/.vtt path under SONILO_MCP_BASE_PATH. `mode` on analyze_video (both/music/sfx, default both) is live on the hosted server and recorded on `local.analyze_video` and the CLI's `--mode` ahead of the sonilo-mcp / sonilo-cli releases that carry it; --refresh agrees once the next sonilo-mcp is on PyPI. The `proofread` entries (hosted, local, the `proofread` CLI command and its flags) were recorded BY HAND from the unreleased sonilo-mcp 0.26.0 / sonilo-cli 0.19.0 sources on 2026-09-18 — none of those releases are published yet, so `--refresh` cannot see them and would report `proofread` as removed until sonilo-mcp 0.26.0 lands on PyPI. `create_upload_url` (hosted only, by design: the local server reads a path itself) was recorded BY HAND on 2026-10-08 from sonilo-api-dashboard#407, ahead of that PR's deploy."
+    "_note": "`subtitles` and `export_srt` on dubbing are on both surfaces as of sonilo-mcp 0.23.0. They differ in what a value may be: the hosted server has no filesystem and takes https URLs only, while the local one also takes a .srt/.vtt path under SONILO_MCP_BASE_PATH. `mode` on analyze_video (both/music/sfx, default both) is live on the hosted server and recorded on `local.analyze_video` and the CLI's `--mode` ahead of the sonilo-mcp / sonilo-cli releases that carry it; --refresh agrees once the next sonilo-mcp is on PyPI. The `proofread` entries (hosted, local, the `proofread` CLI command and its flags) were recorded BY HAND from the unreleased sonilo-mcp 0.26.0 / sonilo-cli 0.19.0 sources on 2026-09-18 \u2014 none of those releases are published yet, so `--refresh` cannot see them and would report `proofread` as removed until sonilo-mcp 0.26.0 lands on PyPI. `create_upload_url` (hosted only, by design: the local server reads a path itself) was recorded BY HAND on 2026-10-08 from sonilo-api-dashboard#407, ahead of that PR's deploy."
   },
   "hosted": {
     "get_account_services": [],
@@ -100,19 +105,54 @@
       "languages",
       "ducking",
       "lipsync",
+      "preserve_timing",
       "subtitles",
-      "export_srt"
+      "export_srt",
+      "glossary"
     ],
-    "proofread": [
+    "generate_video_subtitles": [
       "video_url",
       "languages",
-      "source_language"
+      "source_language",
+      "glossary"
     ],
     "analyze_video": [
       "video_url",
       "prompt",
       "variants_num",
       "mode"
+    ],
+    "list_models": [
+      "kind"
+    ],
+    "chat": [
+      "model",
+      "prompt",
+      "system",
+      "image_urls",
+      "max_tokens",
+      "reasoning_effort"
+    ],
+    "generate_video": [
+      "model",
+      "prompt",
+      "seconds",
+      "resolution",
+      "ratio",
+      "first_frame_url",
+      "last_frame_url",
+      "reference_image_urls",
+      "sound"
+    ],
+    "generate_image": [
+      "model",
+      "prompt",
+      "resolution",
+      "ratio",
+      "reference_image_urls"
+    ],
+    "get_model_result": [
+      "task_id"
     ]
   },
   "local": {
@@ -291,7 +331,12 @@
     },
     "no_command": {
       "_comment": "Tools with genuinely no CLI equivalent. Saying so is allowed only for these.",
-      "play_audio": true
+      "play_audio": true,
+      "list_models": true,
+      "chat": true,
+      "generate_video": true,
+      "generate_image": true,
+      "get_model_result": true
     },
     "flags": {
       "_comment": [
@@ -454,7 +499,9 @@
     "preserve_speech": "false",
     "keep_original_sound": "false",
     "lipsync": "true",
-    "export_srt": "false"
+    "export_srt": "false",
+    "sound": "true",
+    "preserve_timing": "false"
   },
   "must_document": {
     "_comment": "Parameters that change behaviour or cost enough that a skill covering the tool has to mention them. A parameter here that appears nowhere in the repo fails the build.",
@@ -491,7 +538,9 @@
       "ducking",
       "lipsync",
       "subtitles",
-      "export_srt"
+      "export_srt",
+      "preserve_timing",
+      "glossary"
     ],
     "video_to_sfx": [
       "segments"
@@ -503,17 +552,34 @@
     "proofread": [
       "languages",
       "source_language"
+    ],
+    "generate_video_subtitles": [
+      "languages",
+      "source_language",
+      "glossary"
+    ],
+    "generate_video": [
+      "seconds",
+      "resolution",
+      "first_frame_url",
+      "reference_image_urls",
+      "sound"
+    ],
+    "generate_image": [
+      "resolution",
+      "reference_image_urls"
     ]
   },
   "banned_tokens": {
     "_comment": "Strings that were true once. Each maps to what to say instead.",
     "sks_": "keys are `sk-` prefixed",
     "narrower tool coverage": "the hosted server carries the full tool set",
-    "SONILO_API_KEY is required": "a key is optional since sonilo-mcp 0.16.0 — `sonilo login` also works",
-    "SFX/sound/dubbing": "dubbing's cap is 300 s (5 min); SFX and sound are 480 s (8 min) — never fold the three under one number",
-    "so you must set it": "duration is optional on text_to_music and text_to_sfx — the API resolves an omitted one (from the prompt, or its own default)",
-    "Duration is required here": "duration is optional on text_to_music and text_to_sfx — omit it when the user names no length, never invent one",
+    "SONILO_API_KEY is required": "a key is optional since sonilo-mcp 0.16.0 \u2014 `sonilo login` also works",
+    "SFX/sound/dubbing": "dubbing's cap is 300 s (5 min); SFX and sound are 480 s (8 min) \u2014 never fold the three under one number",
+    "so you must set it": "duration is optional on text_to_music and text_to_sfx \u2014 the API resolves an omitted one (from the prompt, or its own default)",
+    "Duration is required here": "duration is optional on text_to_music and text_to_sfx \u2014 omit it when the user names no length, never invent one",
     "180s (3 min)": "the video_to_sfx / video_to_sound cap is 480 s (8 min) since 2026-09-04",
-    "180 s SFX": "the video_to_sfx cap is 480 s"
+    "180 s SFX": "the video_to_sfx cap is 480 s",
+    "carries the same tool set as the local server": "since 2026-12-28 the hosted server has more: it also runs video, image and language models"
   }
 }

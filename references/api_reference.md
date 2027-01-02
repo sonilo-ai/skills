@@ -5,6 +5,11 @@ video-to-SFX, text-to-SFX, combined music + SFX (video-to-sound), video
 analysis, audio ducking, dubbing and proofreading, plus task polling and
 account endpoints.
 
+Video, image and language models are on the same base URL and key but are not
+covered here: see the guides for [videos](https://platform.sonilo.com/docs/video),
+[images](https://platform.sonilo.com/docs/image) and
+[language models](https://platform.sonilo.com/docs/chat).
+
 Every fact here is taken from the skills in this repo and from
 [api-claims.md](./api-claims.md), which records what was verified against the
 backend. The live OpenAPI spec at `https://platform.sonilo.com/openapi.json`
@@ -489,8 +494,10 @@ up to about two hours.
 | `languages` | JSON array string | No | Target codes, e.g. `["es","fr"]`. Default `["zh_cn","es","fr"]`, billed as three languages. |
 | `ducking` | boolean | No | Default off. Ducks the background bed under the dubbed voice. Free. |
 | `lipsync` | boolean | No | Default `true`. `false` leaves the picture untouched (original resolution and frame rate) and replaces only the audio. Same price. |
+| `preserve_timing` | boolean | No | Default `false`. `true` keeps the original video's length with lip sync on, so speech may sound faster. No effect with `lipsync=false`. |
 | `subtitles[<language>]` | file / string | No | One target-language script per language: an uploaded `.srt`/`.vtt` part or an https URL. The dub speaks these lines verbatim instead of translating. |
 | `export_srt` | boolean | No | Default `false`. Returns each language's lines re-timed against its delivered audio. Requires `subtitles` (`422` otherwise). |
+| `glossary` | JSON array string | No | How to say names and terms, e.g. `[{"term": "Thom", "alias": "Tom"}]`. Optional `language` and `translation`. Requires `subtitles`. Max 200 entries, 100 characters each. |
 
 *Send exactly one of `video` or `video_url`.
 
@@ -555,6 +562,7 @@ as `subtitles`. Always a task; typically 20–45 s for a 3.4-minute clip.
 | `video_url` | string | Yes* | Must be `https`. |
 | `languages` | JSON array string | No | Same codes as dubbing. Omit or send `[]` for the source-language transcript alone. |
 | `source_language` | string | No | Hint for transcription, one of the same codes. Omitted = detected. Does not change the price. |
+| `glossary` | JSON array string | No | Names and terms kept as written in every translation, e.g. `[{"term": "Thom"}]`. Optional `language`, and `translation` with it. Max 200 entries, 100 characters each. |
 
 *Send exactly one of `video` or `video_url`.
 

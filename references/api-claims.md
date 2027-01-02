@@ -120,7 +120,8 @@ differences from the client sources. Not from an engineering conversation.
   equal `languages` **exactly**, so the source-language file proofread always returns has to be
   dropped before the dub.
 - [x] ⚠️ **Input differs by MCP server**, the same split as `video_path` elsewhere: the hosted
-  server exposes `video_url`, `languages` and `source_language` only; local `sonilo-mcp` also takes
+  server exposes `video_url`, `languages`, `source_language` and `glossary` only, and lists the
+  tool as `generate_video_subtitles` (`proofread` still answers there but is no longer listed); local `sonilo-mcp` also takes
   `video_path` and `output_directory` and saves one `.srt` per language as
   `proofread-<first 8 chars of the task id>.<language>.srt`. `get_generation_task` (hosted) /
   `get_sfx_task` (local) recover a timed-out call.
@@ -150,13 +151,35 @@ differences from the client sources. Not from an engineering conversation.
 
 ## create_upload_url (hosted MCP only)
 
-Recorded 2026-10-08 from sonilo-api-dashboard#407, ahead of its deploy. Until that ships the tool is not on the hosted server; every skill that names it is worded "when it is among the connected tools".
+Recorded 2026-10-08 from sonilo-api-dashboard#407, ahead of its deploy. Live on the hosted server since.
 
 - [x] **Hosted-only and free.** `create_upload_url(filename, size_bytes)` returns `upload_url`, `method` (`PUT`), `file_url`, `size_bytes`, `expires_in_seconds` and a `message`. No task, no charge. The local `sonilo-mcp` has no such tool — it reads `video_path` itself.
 - [x] **The caller uploads, not the tool.** The bytes go in one HTTP PUT straight to storage (`curl -T <path> "<upload_url>"`); nothing passes through the MCP call.
 - [x] **Exact size is enforced by the signature**: a body whose length is not `size_bytes` is answered 403. Cap is the account's `max_upload_size_mb` (default 300 MB).
-- [x] **Extensions**: `.mp4 .mov .m4v .webm .mkv .avi .mp3 .wav .m4a .aac .flac .ogg .opus .srt .vtt`. Anything else is rejected before a URL is issued.
+- [x] **Extensions**: `.mp4 .mov .m4v .webm .mkv .avi .mp3 .wav .m4a .aac .flac .ogg .opus .srt .vtt`, and `.jpg .jpeg .png .webp` (added with the image and video tools). Anything else is rejected before a URL is issued.
 - [x] **30 upload URLs per account per hour**; `upload_url` is valid 15 minutes. `file_url` is a stable Sonilo link that every hosted tool accepts as a URL input.
 - [x] **Uploads are temporary**: removed 7 days after upload. Not storage, and not a link to hand the user as a deliverable.
 - [x] Verified end to end before the PR: a 25 s / 12 MB local clip uploaded with `curl -T`, then `video_to_music(video_url=file_url)` returned a finished track.
 
+## Videos and images (hosted MCP only)
+
+Recorded 2027-01-01 from `backend/app/mcp_server.py` and `services/mcp_models.py`, live since
+2026-12-28. Read from the source, not from a paid run made for this repo.
+
+- [x] **Five tools on the hosted server only**: `list_models`, `generate_video`, `generate_image`,
+  `chat`, `get_model_result`. The local `sonilo-mcp`, both CLIs and both SDKs have none of them.
+- [x] **Results come from `get_model_result`**, not `get_generation_task` (`get_sfx_task` on the
+  local server). Each answers "Task not found" for the other's ids.
+- [x] `list_models` is free and lists what the account can run now. `price_usd` is this account's
+  own price and is left out for ChatGPT and Codex. Keys: `5_seconds_<resolution>` for video,
+  `per_image_<resolution>` and sometimes `per_input_image` for images.
+- [x] `generate_video` defaults: 5 seconds, `720p` (`768P` on MiniMax), `16:9`, sound on.
+  `last_frame_url` needs `first_frame_url`; a first frame and `reference_image_urls` cannot be
+  combined. Prompt up to 5,000 characters.
+- [x] `generate_image` defaults: the model's first resolution (`1K`) and `1:1`.
+- [x] The expected cost is held at the start and settled at the end. A failed or refused job is not
+  charged.
+- [x] **A daily limit per account** applies to these tools, separate from the music and sound tools,
+  and resets at midnight UTC.
+- [x] The $1 free credit for new accounts covers no video model, and some image and language models.
+- [x] Not every model on the platform is here: some run over `POST /v1/media/generate` only.
