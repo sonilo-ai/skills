@@ -3,7 +3,7 @@ name: generate-image
 description: Make a new image with Sonilo from a text description, or change and combine pictures the user already has, using models such as Seedream, FLUX 3 and GPT Image 2. Use when the user asks Sonilo for a picture, product shot, poster, thumbnail, or a first frame for a video. For a moving clip, use generate-video. Needs the hosted Sonilo MCP server. Each image is a paid call.
 license: MIT
 compatibility: "Requires the hosted Sonilo MCP server (https://api.sonilo.com/mcp, OAuth sign-in). The local sonilo-mcp server, the `sonilo` CLI and the SDKs do not have these tools. See the setup-api-key skill."
-allowed-tools: Bash, Read, Write, mcp__sonilo__*
+allowed-tools: Bash, Read, Write, mcp__sonilo__*, mcp__sonilo-hosted__*
 ---
 
 # Sonilo Generate Image

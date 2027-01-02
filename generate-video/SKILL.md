@@ -3,7 +3,7 @@ name: generate-video
 description: Make a new video with Sonilo from a text description, a starting picture, or reference pictures, using models such as Seedance and MiniMax H3. Use when the user asks for a video that does not exist yet, or wants a photo or product picture turned into a moving clip. Not for adding sound to a video the user already has - for that use video-to-music, video-to-sfx or video-to-sound. Needs the hosted Sonilo MCP server. Each video is a paid job, so confirm the model and length first.
 license: MIT
 compatibility: "Requires the hosted Sonilo MCP server (https://api.sonilo.com/mcp, OAuth sign-in). The local sonilo-mcp server, the `sonilo` CLI and the SDKs do not have these tools. See the setup-api-key skill."
-allowed-tools: Bash, Read, Write, mcp__sonilo__*
+allowed-tools: Bash, Read, Write, mcp__sonilo__*, mcp__sonilo-hosted__*
 ---
 
 # Sonilo Generate Video
