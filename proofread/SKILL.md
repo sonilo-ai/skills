@@ -45,16 +45,20 @@ of it is an extra charge they did not ask for.
 Pick one at the start of the session and stay on it. Do not mix the two inside
 a single job, and do not announce the choice.
 
-1. **Sonilo MCP tools visible in this session** (`proofread` and friends) — use them. This is the preferred path: it needs no shell, and it is the only one that survives a very long generation. If a call fails to authenticate — rather than failing on its inputs — this transport is not usable in this session: go to 2 instead of retrying it.
+1. **Sonilo MCP tools visible in this session** (`proofread`, or `generate_video_subtitles` on the hosted server) — use them. This is the preferred path: it needs no shell, and it is the only one that survives a very long generation. If a call fails to authenticate — rather than failing on its inputs — this transport is not usable in this session: go to 2 instead of retrying it.
 2. **No usable Sonilo MCP tools, but `sonilo account` exits 0** — use the CLI commands below. Same API, same account, same credential file. Probe with `sonilo account`, not `sonilo whoami`: whoami exits 0 even when signed out, so it cannot tell the two states apart.
 3. **Neither** — stop and run the [setup-api-key](../setup-api-key) skill. Do not call `api.sonilo.com` with curl to work around it; both transports handle uploads, polling and retries that a bare request does not.
 
-### One difference between the two MCP servers
+### Differences between the two MCP servers
 
-`proofread` takes a **local file only on the local server**. The hosted (OAuth
-plugin) server is URL-only: it exposes `video_url`, `languages` and
-`source_language` and nothing else — no `video_path` to read a file from, and
-no `output_directory`, because it has no filesystem. There the `.srt` URLs come
+**The tool has two names.** The local `sonilo-mcp` server calls it `proofread`;
+the hosted (OAuth) server lists it as `generate_video_subtitles`. Same job, same
+price. Call whichever one is connected.
+
+It takes a **local file only on the local server**. The hosted server is
+URL-only: it has `video_url`, `languages`, `source_language` and `glossary` —
+no `video_path` to read a file from, and no `output_directory`, because it has
+no filesystem. There the `.srt` URLs come
 back on the task and you fetch them yourself. If the user's video is a local
 file and you are on the hosted server, do not try `video_path` — it is not a
 parameter there. Upload the file with the hosted server's `create_upload_url`
@@ -63,7 +67,8 @@ tool and pass the `file_url` it returns as `video_url` (steps in
 
 Unlike `dubbing`, this call is quick: a few-minute clip with a handful of
 languages typically finishes in well under a minute, so the ordinary timeout is
-enough and there is no submit-and-poll dance to plan for.
+enough and there is no submit-and-poll dance to plan for. (The hosted server
+always returns a `task_id`: check it with `get_generation_task`.)
 
 ## Quick Start
 
@@ -76,10 +81,10 @@ proofread(
 )
 ```
 
-On the **hosted** server, pass a URL instead — it is the only input there:
+On the **hosted** server, use its name for the tool and pass a URL, the only input there:
 
 ```
-proofread(video_url="https://example.com/product-demo.mp4", languages=["es", "fr"])
+generate_video_subtitles(video_url="https://example.com/product-demo.mp4", languages=["es", "fr"])
 ```
 
 The transcript alone, with no translation, is the same call with `languages`
@@ -189,7 +194,8 @@ other, never both.
 
 | Tool | Description |
 |------|-------------|
-| `proofread(video_path? \| video_url?, languages?, source_language?, output_directory?)` | Transcribe a video and translate the transcript into the requested languages; one editable `.srt` per language plus the source-language transcript. Voices nothing and produces no video. `video_path` and `output_directory` exist on the local server only — the hosted server is `video_url`-only. |
+| `proofread(video_path? \| video_url?, languages?, source_language?, output_directory?)` | Transcribe a video and translate the transcript into the requested languages; one editable `.srt` per language plus the source-language transcript. Voices nothing and produces no video. `video_path` and `output_directory` exist on the local server only. |
+| `generate_video_subtitles(video_url, languages?, source_language?, glossary?)` | The same job on the hosted server. |
 
 ## Parameters
 
@@ -199,6 +205,7 @@ other, never both.
 | `video_url` | string | — | **Must be https** (not just http). Exactly one of `video_path`/`video_url`. The only input the hosted server accepts. Same 300s / 300 MB / audio-track rules. |
 | `languages` | list[str] | — (transcript only) | Target languages to translate the transcript into, e.g. `["es", "fr"]`. **The same codes as `dubbing`** — see the [auto-dubbing](../auto-dubbing) skill's `languages` row for the list and for what `pt_br`, `es_419`, `pa_in` and `sd_in` mean — so a proofread script can go straight into a dub. Omit it, or pass `[]`, for the source-language transcript alone. An unsupported code is a `422` before anything is charged. **Billed per language**, so this list is the price. |
 | `source_language` | string | — (detected) | A hint telling transcription which language to expect, one of the same codes. It helps on short, noisy or mixed-language audio. Omit it to have the language detected; either way the result reports the language the transcript is actually in, and that detected code keys the source-language file. Free — it is a hint, not an extra language. |
+| `glossary` | list[dict] | — | **Hosted server and raw API only.** Names and terms to keep exactly as written in every translation: `[{"term": "Thom"}]`. Add `"language": "ja"` to apply an entry to one language, and `"translation"` with it to write the term a fixed way in that language. Up to 200 entries, 100 characters each. On the raw API it is a JSON array string. |
 | `output_directory` | string | `SONILO_MCP_BASE_PATH` | Local server only. Absolute, or relative to the base path. |
 
 ## What comes back
@@ -258,6 +265,17 @@ The two calls are halves of one workflow. Run them in this order:
    )
    ```
 
+   On the hosted server, upload each corrected file with `create_upload_url`
+   and pass the links:
+
+   ```
+   dubbing(
+       video_url="https://example.com/product-demo.mp4",
+       languages=["es"],
+       subtitles={"es": "<file_url from create_upload_url>"}
+   )
+   ```
+
    ```bash
    sonilo dubbing --video clip.mp4 --languages es,fr \
      --subtitle es=scripts/clip.es.srt --subtitle fr=scripts/clip.fr.srt
@@ -282,6 +300,7 @@ each language's lines re-timed against the delivered audio).
 - **Proofread is cheap next to a wrong dub.** It is per second at $0.001 with a
   10-second floor, while a dub the user rejects is a full per-language charge
   thrown away. If the user cares about the wording at all, proofread first.
+- **Names keep getting translated?** Pass them in `glossary` where it is available, rather than correcting the same word in every file.
 - **Use `source_language` when the audio is hard.** Short clips, background
   noise, or a speaker switching languages are exactly where detection slips, and
   a hint costs nothing.

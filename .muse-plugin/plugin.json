@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "name": "skills",
   "displayName": "Sonilo",
-  "version": "2.6.1",
-  "description": "Licensed music, sound effects, dubbing, and audio ducking from text or video, via Sonilo's hosted OAuth MCP server and the skills that route to it.",
+  "version": "2.7.0",
+  "description": "Licensed music, sound effects, dubbing and audio ducking from text or video, plus new videos, images and language models, via Sonilo's hosted OAuth MCP server and the skills that route to it.",
   "compat": {
     "source": "native",
     "manifestDir": ".muse-plugin"
@@ -53,6 +53,21 @@
       {
         "id": "proofread",
         "path": "proofread/SKILL.md",
+        "enabledDefault": true
+      },
+      {
+        "id": "generate-video",
+        "path": "generate-video/SKILL.md",
+        "enabledDefault": true
+      },
+      {
+        "id": "generate-image",
+        "path": "generate-image/SKILL.md",
+        "enabledDefault": true
+      },
+      {
+        "id": "language-models",
+        "path": "language-models/SKILL.md",
         "enabledDefault": true
       },
       {

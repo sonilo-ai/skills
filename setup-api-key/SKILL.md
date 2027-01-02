@@ -1,6 +1,6 @@
 ---
 name: setup-api-key
-description: Guides users through connecting to Sonilo — signing in with `sonilo login` (OAuth, no key), the remote OAuth plugin for Claude Code or Muse Code, or an API key for CI and headless use. Use when the user needs to configure Sonilo, wants to sign in or connect their Sonilo account, when Sonilo tools are missing, or when a call fails because no key or credential is available. First checks what already works, and only runs full setup when needed.
+description: Guides users through connecting to Sonilo — signing in with `sonilo login` (OAuth, no key), the hosted OAuth server that also runs video, image and language models, or an API key for CI and headless use. Use when the user needs to configure Sonilo, wants to sign in or connect their Sonilo account, when Sonilo tools are missing, or when a call fails because no key or credential is available. First checks what already works, and only runs full setup when needed.
 license: MIT
 compatibility: Requires internet access to platform.sonilo.com and api.sonilo.com. Exact requirement depends on the chosen path — a CLI install plus a browser for `sonilo login`, `claude mcp add`/`/plugin install` for MCP, or just `pip`/`npm` for the SDKs.
 ---
@@ -12,13 +12,13 @@ Guide the user through connecting to Sonilo. There are several ways in — pick 
 | Path | Needs an API key? | Best for |
 |---|---|---|
 | **A. `sonilo login`** (CLI sign-in, credential shared with the local MCP server) | No — OAuth in the browser | Anyone on a machine with a browser. One sign-in covers the CLI *and* `uvx sonilo-mcp`, so the MCP config carries no secret. |
-| **B. Remote OAuth MCP plugin** (`sonilo-claude-plugin`, or this repo's Muse Code plugin) | No — OAuth sign-in | Claude Code and Muse Code users who want nothing running locally. Full tool coverage. |
+| **B. Hosted server** (`https://api.sonilo.com/mcp`, added directly or by a plugin) | No — OAuth sign-in | Anyone who wants nothing running locally, and **everyone who wants new videos, images or another language model**: only this server has those tools. |
 | **C. API key** (`SONILO_API_KEY`) | Yes | CI, containers, headless boxes, and anyone who prefers holding a key. Works with every client. |
 
 Choosing:
 
 - On a machine with a browser and any MCP host → **Path A**. It is the shortest path and leaves no secret in a config file.
-- Claude Code or Muse Code, and nothing local wanted → **Path B**.
+- The user wants to make videos or images, or ask another language model, or wants nothing local → **Path B**.
 - No browser (CI, a container, a remote box), or the user says they already have a key → **Path C**.
 - Not working through an agent at all (writing code, scripting a shell) → **Path D** at the end; the MCP configuration in A–C does not apply.
 
@@ -31,7 +31,7 @@ concluding that nothing is set up.
 
 1. **MCP:** is a `sonilo` MCP server connected (any Sonilo tool, e.g. `text_to_music` or `get_account_services`, available to call)? If so, call the free, read-only `get_account_services()`.
 2. **CLI:** if there are no Sonilo tools, run `sonilo account` — the same free, read-only call as above. Exit code 0 means the CLI is installed, signed in, and reaching the API, and the skills can drive it directly. **Do not probe with `sonilo whoami`:** it exits 0 even when signed out, so it cannot separate the two states, and on an account with no display name it prints an empty `account:` line that reads like a broken credential. It is worth running only to *show* which account is active, never to decide.
-3. **Either one succeeds:** Sonilo is configured and working. Say so and stop. Ask only whether they want to rotate credentials.
+3. **Either one succeeds:** Sonilo is configured and working. Say so and stop. Ask only whether they want to rotate credentials. **One exception:** the user wants a new video or image, or an answer from another language model, and there is no `generate_video`, `generate_image` or `chat` tool. Then only the local server or the CLI is set up, and they need the hosted server too: go to Path B.
 4. **Fails with 401:** authentication is stale, not missing. If they signed in with `sonilo login`, the key may have expired (90 days) or been revoked — `sonilo login` again fixes it. Otherwise the key is wrong: continue at Path C.
 5. **Neither responds:** nothing is connected — pick a path below and run it. MCP is the better default (it needs no shell, and it is the only transport that survives a dubbing job's two-hour poll), but a CLI that is installed and signed in is a complete setup on its own; do not make someone configure MCP they will not use.
 
@@ -85,7 +85,21 @@ Worth telling the user up front:
 
 Validate with `get_account_services()`, exactly as in Step 0.
 
-## Path B: Remote OAuth plugin (Claude Code or Muse Code, no API key)
+## Path B: Hosted server (no API key)
+
+One command adds it:
+
+```bash
+claude mcp add --transport http sonilo https://api.sonilo.com/mcp   # Claude Code
+codex mcp add sonilo --url https://api.sonilo.com/mcp               # Codex
+```
+
+Any other host that takes a remote MCP server with OAuth sign-in works too: give
+it the same address. If a `sonilo` server is already configured, leave it and
+add this one as `sonilo-hosted`, unless the user wants it replaced. The new tools
+appear in the next session.
+
+In Claude Code, a plugin does the same:
 
 ```
 claude
@@ -95,7 +109,7 @@ claude
 
 The first Sonilo tool call opens the browser to sign in to a **Sonilo Platform** account (platform.sonilo.com — separate from a consumer sonilo.com account) and approve access. Claude Code stores the resulting token per-user in the OS keychain; nothing to copy, paste, or configure. Review or disconnect anytime from `/mcp`.
 
-This connects to a single hosted endpoint (`https://api.sonilo.com/mcp`, OAuth 2.1 + PKCE) that carries the same tool set as the local server (Paths A and C): music/SFX from text or video, video-to-video music/SFX, video-to-sound, video-to-video-sound, dubbing, audio ducking, and account/usage. Paths A and C are still the better fit for other MCP hosts, or for users who prefer holding and managing their own key.
+This connects to a single hosted endpoint (`https://api.sonilo.com/mcp`, OAuth 2.1 + PKCE) with every tool the local server has (Paths A and C) except `play_audio`, plus the platform's video, image and language models (`list_models`, `generate_video`, `generate_image`, `chat`, `get_model_result`). It takes media as URLs; a file on the user's computer goes through its `create_upload_url` tool. Paths A and C are the better fit when the work is audio on local files, or for users who prefer holding and managing their own key.
 
 **Muse Code:** the Sonilo skills plugin carries the same hosted server, so installing it is the whole setup:
 
@@ -116,7 +130,7 @@ account, CI, or an explicit preference for holding a key. Tell the user:
 
 > Get your Sonilo API key from the dashboard: https://platform.sonilo.com/dashboard/api-keys
 >
-> (Need an account? Sign up there first — new accounts get $1 in free credit for music and sound effects, no card needed.)
+> (Need an account? Sign up there first — new accounts get $1 in free credit, no card needed. It covers music, sound effects and some image and language models.)
 >
 > Once you have a key (it looks like `sk-...`), tell me and I'll connect it — don't paste it directly into this chat if you can avoid it; I'll wire it into the MCP server config instead.
 

@@ -6,7 +6,8 @@ skills to call Sonilo.
 ## What this repo is
 
 Agent Skills (per the [Agent Skills spec](https://agentskills.io/specification))
-for Sonilo's music, sound effects, dubbing and audio ducking API. There is no
+for the Sonilo API: music, sound effects, dubbing and audio ducking, plus new
+videos, images and language models on the hosted MCP server. There is no
 build and no runtime code: every skill is a `SKILL.md` describing tools that
 live in other repos (the local `sonilo-mcp` server, the hosted MCP server at
 `https://api.sonilo.com/mcp`, the `sonilo` CLI and the SDKs). The same
@@ -53,7 +54,11 @@ skills describe change in other repos.
   first, then the prose.
 - The two MCP servers name the task recovery tool differently: `get_sfx_task`
   on the local server, `get_generation_task` on the hosted one. Never mention
-  one without the other.
+  one without the other. The subtitle tool is `proofread` on the local server
+  and `generate_video_subtitles` on the hosted one.
+- `list_models`, `generate_video`, `generate_image`, `chat` and
+  `get_model_result` exist on the hosted server only. Never show a `sonilo`
+  command or an SDK call for them.
 - `banned_tokens` in `tool_surface.json` lists statements that used to be true.
   Do not reintroduce them.
 - Adding or renaming a skill: update `.claude-plugin/plugin.json`,
@@ -110,10 +115,15 @@ The `setup-api-key` skill walks a user through this.
 - `variants_num` multiplies the cost.
 - New accounts get $1 in free credit for signing up, no card needed. Until
   money is added it covers music and sound effects, including audio ducking,
-  but not dubbing, proofread or video analysis. There are no free calls per
+  and some image and language models, but not new videos, dubbing, proofread or
+  video analysis. There are no free calls per
   service.
 - Music plus SFX for one video is `video_to_sound` (one charge), not
   `video_to_music` + `video_to_sfx` (two).
+- `chat` asks another language model and is paid per token. Use it only when the
+  user asks for another model; answer everything else yourself.
+- A new video is the dearest single call here. Check `list_models`, name the
+  model, and never start the same job twice: poll `get_model_result`.
 - Only call a paid tool when the user asked for it. `trial[service].remaining`
   from `get_account_services` is normally 0; that is not a reason to refuse a
   call, which is then paid from the balance.
@@ -131,4 +141,3 @@ The `setup-api-key` skill walks a user through this.
 | 422 | Over a length cap, bad `segments`, unsupported language | Fix the input; nothing was charged |
 | 429 `rate_limit_exceeded` | Requests per minute or concurrent generations | RPM: wait a full minute. Concurrency: wait for a running task to finish |
 | 503 | Video analysis or proofread temporarily disabled | Try later |
-| 404 on `/v1/tasks/{id}` | Wrong id, or the call returned audio directly and has no task | Check the id |

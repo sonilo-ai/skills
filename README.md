@@ -1,10 +1,16 @@
-![Sonilo](https://sonilo.com/homepage/logos/logo_white.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://sonilo.com/logos/logo_white.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://sonilo.com/logos/logo_black.png">
+  <img src="https://sonilo.com/logos/logo_black.png" alt="Sonilo" height="40">
+</picture>
 
 # Sonilo Skills
 
-Agent skills for [Sonilo](https://sonilo.com/?utm_source=github&utm_medium=oss&utm_campaign=skills-repo)'s licensed music, sound-effects, dubbing, and audio-ducking API. These skills follow the [Agent Skills specification](https://agentskills.io/specification) and can be used with any compatible AI coding assistant.
+Agent skills for the [Sonilo](https://sonilo.com/?utm_source=github&utm_medium=oss&utm_campaign=skills-repo) API: licensed music and sound effects, dubbing and audio ducking for your videos, new videos and images from models such as Seedance, MiniMax H3, Seedream and FLUX 3, and large language models such as Kimi, DeepSeek, GLM, Qwen, MiniMax and GPT. These skills follow the [Agent Skills specification](https://agentskills.io/specification) and can be used with any compatible AI coding assistant.
 
-Sonilo's flagship capability is **video-to-music**: hand it a finished video and it composes an original soundtrack matched to the cut — the music follows the pacing, motion, and emotion because the model saw them. Every track is licensed and safe for commercial use.
+Sonilo's own models make the sound. With **video-to-music**, hand over a finished video and get an original soundtrack matched to the cut: the music follows the pacing, motion, and emotion because the model saw them. Every track is licensed and safe for commercial use.
+
+Videos, images and language models come from other makers and run through the same account and balance. In an agent they need the hosted MCP server; see [Configuration](#configuration).
 
 ## Installation
 
@@ -29,7 +35,7 @@ npx skills add sonilo-ai/skills --skill video-to-music
 /plugin install skills@sonilo-skills
 ```
 
-This installs the same thirteen skills (`video-to-music`, `text-to-music`, `video-to-sfx`, `text-to-sfx`, `video-to-sound`, `video-analysis`, `audio-ducking`, `auto-dubbing`, `proofread`, `task-recovery`, `account`, `audio-playback`, `setup-api-key`) as a single Claude Code plugin, discovered directly from their existing top-level directories — no separate copy to keep in sync. It's a skills-only plugin (no MCP server, no bundled tools); see [Configuration](#configuration) below for how to connect the Sonilo MCP server itself.
+This installs the same sixteen skills (`video-to-music`, `text-to-music`, `video-to-sfx`, `text-to-sfx`, `video-to-sound`, `video-analysis`, `audio-ducking`, `auto-dubbing`, `proofread`, `generate-video`, `generate-image`, `language-models`, `task-recovery`, `account`, `audio-playback`, `setup-api-key`) as a single Claude Code plugin, discovered directly from their existing top-level directories — no separate copy to keep in sync. It's a skills-only plugin (no MCP server, no bundled tools); see [Configuration](#configuration) below for how to connect the Sonilo MCP server itself.
 
 ### Option 3: Muse Code plugin
 
@@ -39,7 +45,7 @@ MUSE_EXPERIMENTAL_PLUGINS=1 muse plugins install skills@sonilo-skills
 MUSE_EXPERIMENTAL_PLUGINS=1 muse plugins approve skills
 ```
 
-Or from a clone: `muse plugins install ./skills --scope user`, then the same `approve`. `approve` is what activates the MCP server — Muse leaves a third-party plugin's server off until it is reviewed; the skills are active as soon as the plugin is installed. `muse skills list --source plugin` shows the thirteen skills.
+Or from a clone: `muse plugins install ./skills --scope user`, then the same `approve`. `approve` is what activates the MCP server — Muse leaves a third-party plugin's server off until it is reviewed; the skills are active as soon as the plugin is installed. `muse skills list --source plugin` shows the sixteen skills.
 
 Unlike the Claude Code plugin above, this one also brings the tools: it connects Muse to the hosted Sonilo MCP server (`https://api.sonilo.com/mcp`), so there is no key to paste. The first Sonilo tool call asks you to sign in with a **Sonilo Platform** account ([platform.sonilo.com](https://platform.sonilo.com/sign-up), separate from a consumer sonilo.com account). Plugin management is behind `MUSE_EXPERIMENTAL_PLUGINS` as of Muse Code 1.4.0; what it installs runs without the flag.
 
@@ -57,7 +63,7 @@ If you would rather sign in ahead of time, add the same server to `~/.config/mus
 
 ### Option 4: Cursor plugin
 
-`.cursor-plugin/plugin.json` packages the same thirteen skills with the hosted Sonilo MCP server (`https://api.sonilo.com/mcp`) for the [Cursor Marketplace](https://cursor.com/marketplace). Like the Muse Code plugin it brings the tools: the first Sonilo tool call asks you to sign in with a **Sonilo Platform** account, and no key goes into Cursor's config. Until the listing is live, add just the server with the one-click button on [platform.sonilo.com/mcp](https://platform.sonilo.com/mcp) (Cursor tab) and the skills with `npx skills add sonilo-ai/skills`.
+`.cursor-plugin/plugin.json` packages the same sixteen skills with the hosted Sonilo MCP server (`https://api.sonilo.com/mcp`) for the [Cursor Marketplace](https://cursor.com/marketplace). Like the Muse Code plugin it brings the tools: the first Sonilo tool call asks you to sign in with a **Sonilo Platform** account, and no key goes into Cursor's config. Until the listing is live, add just the server with the one-click button on [platform.sonilo.com/mcp](https://platform.sonilo.com/mcp) (Cursor tab) and the skills with `npx skills add sonilo-ai/skills`.
 
 ## Available Skills
 
@@ -71,8 +77,11 @@ If you would rather sign in ahead of time, add the same server to `~/.config/mus
 | [video-analysis](./video-analysis) | Analyze a video and get a creative brief — a music section plan plus ready-to-use generation prompts, and a sound-design brief, or just one via `mode` — instead of a track (`analyze_video`) |
 | [audio-ducking](./audio-ducking) | Duck a music bed under a voice track (or a video's voice track) automatically (`audio_ducking`) |
 | [auto-dubbing](./auto-dubbing) | Dub a video into other languages with re-voiced speech (`dubbing`) |
-| [proofread](./proofread) | Transcribe a video and translate the transcript into editable `.srt` files — the review step before dubbing (`proofread`) |
-| [task-recovery](./task-recovery) | Recover the result of a timed-out generation using its task id (`get_sfx_task`, or `get_generation_task` on the hosted server) |
+| [proofread](./proofread) | Transcribe a video and translate the transcript into editable `.srt` files — the review step before dubbing (`proofread`, or `generate_video_subtitles` on the hosted server) |
+| [generate-video](./generate-video) | Make a new video from a description or a picture (`generate_video`, hosted server only) |
+| [generate-image](./generate-image) | Make a new image, or change and combine pictures (`generate_image`, hosted server only) |
+| [language-models](./language-models) | Ask Kimi, DeepSeek, GLM, Qwen, MiniMax or Hy a question (`chat`, hosted server only), or call them and GPT from your own code |
+| [task-recovery](./task-recovery) | Recover the result of a timed-out generation using its task id (`get_sfx_task`, or `get_generation_task` on the hosted server; `get_model_result` for new videos, images and language models) |
 | [account](./account) | Check available services, limits, and usage history (`get_account_services`, `get_usage`) |
 | [audio-playback](./audio-playback) | Play a local audio file through the system's speakers (`play_audio`) |
 | [setup-api-key](./setup-api-key) | Guide through obtaining a Sonilo API key and connecting the Sonilo MCP server |
@@ -124,14 +133,21 @@ Each skill's Quick Start shows every way to call that capability — pick whiche
 
   `SONILO_API_KEY` takes precedence over a sign-in wherever both exist. Get a key from the [Sonilo dashboard](https://platform.sonilo.com/dashboard/api-keys), or use the `setup-api-key` skill for guided setup. See the [sonilo-mcp README](https://github.com/sonilo-ai/sonilo-mcp) for Claude Desktop / Codex setup and the full environment variable reference (`SONILO_API_URL`, `SONILO_MCP_BASE_PATH`, `SONILO_MCP_ALLOW_ANY_PATH`, `TIME_OUT_SECONDS`).
 
-- **MCP, remote (no API key)** — the [sonilo-claude-plugin](https://github.com/sonilo-ai/sonilo-claude-plugin) for Claude Code, and this repo's Muse Code plugin ([Option 3](#option-3-muse-code-plugin)), connect to a hosted, OAuth-authenticated MCP server (`https://api.sonilo.com/mcp`) instead of running anything locally. In Claude Code:
+- **MCP, hosted (no API key, every model)** — the only way to make videos and images, or ask a language model, from an agent. Add the server directly:
+
+  ```bash
+  claude mcp add --transport http sonilo https://api.sonilo.com/mcp   # Claude Code
+  codex mcp add sonilo --url https://api.sonilo.com/mcp               # Codex
+  ```
+
+  Or let a plugin do it: the [sonilo-claude-plugin](https://github.com/sonilo-ai/sonilo-claude-plugin) for Claude Code, and this repo's Muse Code plugin ([Option 3](#option-3-muse-code-plugin)), connect to the same server. In Claude Code:
 
   ```
   /plugin marketplace add sonilo-ai/sonilo-claude-plugin
   /plugin install sonilo@sonilo
   ```
 
-  You sign in with your Sonilo Platform account on first use — no key to copy or configure. It carries the same tool set as the local server — every tool these skills document (music and SFX from text/video, video-to-video, video-to-sound, dubbing, ducking, account/usage).
+  You sign in with your Sonilo Platform account on first use — no key to copy or configure. It has every tool these skills document except `play_audio`, and takes media as URLs; a file on your computer is uploaded first with its `create_upload_url` tool.
 
 - **Python / JavaScript SDK, or the `sonilo` CLI** — see [Client Libraries](#client-libraries) below if you're integrating outside an MCP host entirely.
 
@@ -150,22 +166,23 @@ Both SDKs read `SONILO_API_KEY` from the environment by default; both CLIs addit
 
 Calling the HTTP API directly? [references/api_reference.md](./references/api_reference.md) is a one-page REST reference: base URL, auth, every endpoint's parameters and limits, a cURL example for each, and the async task flow.
 
-Every generation tool has a 1:1 SDK resource and CLI command (`audio_ducking`, the last holdout, gained both in Python SDK 0.13 / JS SDK 0.14, with the CLI command in PyPI `sonilo-cli` 0.12 / npm `sonilo-cli` 0.13). The one deliberate exception is `play_audio`, which just plays a local file — MCP-only by nature. Where a skill's SDK/CLI coverage differs from its MCP tool in any other way, the skill says so explicitly rather than implying full parity.
+Every music, sound and dubbing tool has a 1:1 SDK resource and CLI command (`audio_ducking`, the last holdout, gained both in Python SDK 0.13 / JS SDK 0.14, with the CLI command in PyPI `sonilo-cli` 0.12 / npm `sonilo-cli` 0.13). Two exceptions: `play_audio` just plays a local file, so it is MCP-only by nature, and new videos, images and language models are on the hosted MCP server and the HTTP API only ([videos](https://platform.sonilo.com/docs/video), [images](https://platform.sonilo.com/docs/image), [language models](https://platform.sonilo.com/docs/chat), which also work with an OpenAI SDK). Where a skill's SDK/CLI coverage differs from its MCP tool in any other way, the skill says so explicitly rather than implying full parity.
 
 ## Billing
 
-Tools marked with a cost warning make an API call that may incur charges. Sign up at [platform.sonilo.com](https://platform.sonilo.com) with a verified email and $1 is added to your balance, no card needed. Until you add money, it works for music and sound effects, including audio ducking, but not for video translation (`dubbing`), `proofread` or video analysis. Once per person; limits apply. See [Balance and free credit](https://platform.sonilo.com/usage-and-entitlements) and the [account](./account) skill.
+Tools marked with a cost warning make an API call that may incur charges. Sign up at [platform.sonilo.com](https://platform.sonilo.com) with a verified email and $1 is added to your balance, no card needed. Until you add money, it works for music and sound effects, including audio ducking, and for some image and language models. It does not cover new videos, video translation (`dubbing`), `proofread` or video analysis. Once per person; limits apply. See [Balance and free credit](https://platform.sonilo.com/usage-and-entitlements) and the [account](./account) skill.
 
 ## Commercial use
 
-Audio generated through the Sonilo API can be used commercially — in your own product and by your end users, including ads, client work and monetized channels. The API is billed pay-as-you-go from a prepaid balance on platform.sonilo.com, not through a sonilo.com subscription plan, so no Pro or Premium plan is needed; Enterprise API customers follow their enterprise agreement. For film, TV or broadcast use, or for releasing tracks to Spotify, Apple Music or other streaming services, contact sales first. Full answer: [Can my app's users use audio generated through the Sonilo API commercially?](https://sonilo.com/help/licensing/can-my-apps-users-use-sonilo-api-audio-commercially)
+Music and sound effects generated through the Sonilo API can be used commercially — in your own product and by your end users, including ads, client work and monetized channels. The API is billed pay-as-you-go from a prepaid balance on platform.sonilo.com, not through a sonilo.com subscription plan, so no Pro or Premium plan is needed; Enterprise API customers follow their enterprise agreement. For film, TV or broadcast use, or for releasing tracks to Spotify, Apple Music or other streaming services, contact sales first. Full answer: [Can my app's users use audio generated through the Sonilo API commercially?](https://sonilo.com/help/licensing/can-my-apps-users-use-sonilo-api-audio-commercially)
 
 ## Evaluations
 
-[`evals/`](./evals) holds five trigger evals — does the right skill fire for the
+[`evals/`](./evals) holds eight trigger evals — does the right skill fire for the
 right query — covering the routing decisions the v2 split put at risk, including
 the combined music+SFX request that must reach `video-to-sound` rather than
-billing twice for the two separate skills.
+billing twice for the two separate skills, and the line between making a new
+video and scoring one the user already has.
 
 ```bash
 claude plugin eval skills@sonilo-skills

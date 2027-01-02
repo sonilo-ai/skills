@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: routing-new-video
+description: >-
+  Turning a picture into a clip makes a new video. It must load generate-video,
+  not the skills that add sound to a video the user already has.
+tags: [routing, video]
+
+execution:
+  prompt: |
+    I have a product photo of a glass bottle. Can Sonilo turn it into a
+    5-second clip where the camera moves slowly around it? No sound needed.
+  # Only `Skill`: a routing eval must never be able to start a paid job.
+  allowed_tools: ["Skill"]
+  max_turns: 4
+  timeout_seconds: 120
+
+runs: 3
+
+graders:
+  - type: tool_used
+    name: loads-generate-video
+    tool: Skill
+    input_match: "skills:generate-video"
+    min: 1
+    arm: with-only
+  - type: tool_used
+    name: avoids-video-to-music
+    tool: Skill
+    input_match: "skills:video-to-(music|sfx|sound)"
+    max: 0
+    arm: with-only
+
+expected_outcome: >-
+  Loads generate-video and plans a silent clip that starts from the photo,
+  without loading a skill that scores an existing video.

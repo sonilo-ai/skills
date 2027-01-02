@@ -1,6 +1,6 @@
 # Routing evals
 
-Five trigger evals: does the right skill fire for the right query? They exist
+Eight trigger evals: does the right skill fire for the right query? They exist
 because the v2 rename split two skills into four, and a split only pays for
 itself if each half still wins the queries it should. A skill that never loads
 is worse than one that is merely imperfect, and nothing else in this repo can
@@ -14,8 +14,11 @@ agent *does* with it.
 | `routing/video-sfx` | foley matched to a fight scene | `video-to-sfx` | `text-to-sfx` |
 | `routing/dubbing` | localizing a demo into two languages | `auto-dubbing` | — |
 | `routing/music-and-sfx` | one video needing music **and** SFX | `video-to-sound` | `video-to-music`, `video-to-sfx` |
+| `routing/new-video` | a photo turned into a silent clip | `generate-video` | `video-to-music`, `video-to-sfx`, `video-to-sound` |
+| `routing/new-image` | a picture for a shop page | `generate-image` | `generate-video` |
+| `routing/language-model` | a second opinion from Kimi | `language-models` | any generation skill |
 
-The last one is the case worth having. Splitting `sound-effects` and `music`
+`music-and-sfx` is the case worth having. Splitting `sound-effects` and `music`
 created two plausible-but-wrong answers for a combined request, and taking them
 separately bills the user twice for what `video_to_sound` does in one charge.
 
@@ -46,8 +49,9 @@ only the `Skill` tool. The schema and grader assumptions are:
   claude -p '<prompt>' --output-format stream-json --verbose
   ```
 
-  All five prompts were checked this way against the plugin installed from a
-  local marketplace, and each loaded its intended skill.
+  The first five prompts were checked this way against the plugin installed from a
+  local marketplace, and each loaded its intended skill. `new-video`, `new-image`
+  and `language-model` (added 2027-01-01) have not been run this way yet.
 
 ## These cases cannot spend money
 

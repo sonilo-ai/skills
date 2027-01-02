@@ -19,7 +19,7 @@ python tests/validate.py --refresh   # needs `pip install sonilo-mcp`; re-reads
 | Check | Catches |
 |---|---|
 | Frontmatter | Invalid YAML, `name` not matching the directory (installed copies resolve by name), missing fields, a description over the spec's 1024 chars or one that never says "Sonilo" and so never routes |
-| Tool names | A tool that exists on neither server; naming `get_sfx_task` without `get_generation_task` (or the reverse) — the two servers use different names for the same tool, so a doc that knows only one breaks for half the users |
+| Tool names | A tool that exists on neither server; naming `get_sfx_task` without `get_generation_task` (or the reverse) — the two servers use different names for the same tool, so a doc that knows only one breaks for half the users; a skill that calls `proofread(` without `generate_video_subtitles`, its hosted name |
 | Parameters | A parameter passed in an example that the tool does not have; a parameter named in a skill's `## Tool` signature that the tool does not have; a behaviour- or cost-changing parameter missing from the skill that covers it (`must_document`) |
 | Defaults | A documented default that contradicts the server's schema |
 | CLI claims | A "no CLI command for X" line that is no longer true; any `sonilo <subcommand>` that does not exist; any **option** passed to one that does not exist; a skill that routes to the CLI without showing a command to run |
