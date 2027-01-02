@@ -176,8 +176,8 @@ not run on the GPT models here. Its settings:
 ```bash
 export ANTHROPIC_BASE_URL=https://api.sonilo.com
 export ANTHROPIC_AUTH_TOKEN="$SONILO_API_KEY"
-export ANTHROPIC_MODEL=minimax-m4
-export ANTHROPIC_DEFAULT_HAIKU_MODEL=minimax-m4
+export ANTHROPIC_MODEL=glm-5.4
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=glm-5.3-flash
 export ENABLE_TOOL_SEARCH=false
 ```
 
