@@ -136,8 +136,8 @@ No prompt is required — the model reads the cut. A short structured brief
 adds your intent on top. Since this endpoint generates music **and** SFX in
 one balanced call, both crafts apply:
 
-- Pre-flight (inspect the video, caps, credits, verification): [references/preflight.md](../references/preflight.md)
-- Music brief craft: [references/music-prompting.md](../references/music-prompting.md) · SFX action-map craft: [references/sfx-prompting.md](../references/sfx-prompting.md)
+- Pre-flight (inspect the video, caps, credits, verification): [references/preflight.md](references/preflight.md)
+- Music brief craft: [references/music-prompting.md](references/music-prompting.md) · SFX action-map craft: [references/sfx-prompting.md](references/sfx-prompting.md)
 
 ## Workflow Tips
 

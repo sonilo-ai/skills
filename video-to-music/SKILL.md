@@ -167,8 +167,8 @@ Before a paid call: probe the exact duration and existing audio, respect the
 runs auto-refund, but your own retry is a new charge. Write the brief first,
 generate once, iterate on the prompt, not on rerolls.
 
-- Full pre-flight (inspect the video, caps, credits, verification): [references/preflight.md](../references/preflight.md)
-- Style-prompt craft (audio brief, genre/energy wording, `preserve_speech`, segmented music): [references/music-prompting.md](../references/music-prompting.md)
+- Full pre-flight (inspect the video, caps, credits, verification): [references/preflight.md](references/preflight.md)
+- Style-prompt craft (audio brief, genre/energy wording, `preserve_speech`, segmented music): [references/music-prompting.md](references/music-prompting.md)
 
 ## Workflow Tips
 

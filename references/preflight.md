@@ -1,8 +1,6 @@
 # Sonilo generation pre-flight
 
 **Scope: video inputs** (`video_to_music`, `video_to_sfx`, `video_to_sound`).
-Step 4 also has the upload steps for pictures used by `generate_video`,
-`generate_image` and `chat`.
 `text_to_music` / `text_to_sfx` have no video to inspect — skip Steps 1–2;
 credits (Step 3) and verification still apply. Prompt craft for text inputs
 lives in [music-prompting.md](./music-prompting.md).
@@ -69,23 +67,8 @@ except `preserve_speech`'s speech+music mux.
 - The hosted MCP surface takes **URLs only** and is **always async**:
   tools return a `task_id`; fetch results with `get_generation_task` (`get_sfx_task` on the local server). (The
   local `sonilo-mcp` package also accepts a `video_path` and uploads for you.)
-- **A local file on the hosted server** goes through `create_upload_url`, a
-  free hosted-only tool — use it when it is among the connected tools and you
-  can run a shell command:
-  1. Call `create_upload_url(filename, size_bytes)` with the file's name and
-     its exact size in bytes. Video, audio, image (`.jpg`, `.jpeg`, `.png`,
-     `.webp`), `.srt` and `.vtt` only, up to the
-     account's `max_upload_size_mb`.
-  2. PUT the raw bytes to the returned `upload_url`:
-     `curl -T <path> "<upload_url>"`. A body of any other size is refused
-     with 403, and the URL expires after `expires_in_seconds`.
-  3. Pass the returned `file_url` wherever a tool takes a URL (`video_url`,
-     `voice_url`, `first_frame_url`, a `subtitles` value).
-
-  `upload_url` is a credential for that one upload, not a link to show the
-  user. If the tool is not connected, or the host cannot make the PUT (a chat
-  host with no shell), use the CLI or an SDK instead, or ask for a public
-  https URL.
+- **A local file on the hosted server** is uploaded first: see
+  [local files](./local-files.md).
 - MCP `video_to_music` has **no `segments` parameter** — segmented music via
   MCP works only by describing sections inside the prompt text (see
   [music prompting](./music-prompting.md)).
@@ -129,5 +112,5 @@ ffmpeg -i video.mp4 -i track.m4a -map 0:v -map 1:a -c:v copy -shortest out.mp4
   prompt, not on rerolls.
 
 Facts verified with Sonilo engineering 2026-07-28 — details in
-[api-claims.md](./api-claims.md). Re-verify before relying on numbers in new major
+[api-claims.md](https://github.com/sonilo-ai/skills/blob/main/references/api-claims.md). Re-verify before relying on numbers in new major
 versions.

@@ -10,6 +10,8 @@ been flipped upstream a release earlier, and a key prefix that was never right. 
 ```bash
 python -m pip install PyYAML         # validator dependency
 python tests/validate.py             # offline; what CI runs on every push
+python tests/validate.py --sync      # copies references/ into the skills that link
+                                     # to them, then checks
 python tests/validate.py --refresh   # needs `pip install sonilo-mcp`; re-reads
                                      # the local tool surface from the package
 ```
@@ -23,6 +25,7 @@ python tests/validate.py --refresh   # needs `pip install sonilo-mcp`; re-reads
 | Parameters | A parameter passed in an example that the tool does not have; a parameter named in a skill's `## Tool` signature that the tool does not have; a behaviour- or cost-changing parameter missing from the skill that covers it (`must_document`) |
 | Defaults | A documented default that contradicts the server's schema |
 | CLI claims | A "no CLI command for X" line that is no longer true; any `sonilo <subcommand>` that does not exist; any **option** passed to one that does not exist; a skill that routes to the CLI without showing a command to run |
+| Self-contained skills | A link that leaves the skill's directory, and so is dead after `npx skills add`; a copy in `<skill>/references/` that is missing, unused or differs from the original in `references/` |
 | Banned tokens | Strings that were true once — see `banned_tokens` in `tool_surface.json` |
 
 ## Keeping it honest

@@ -52,7 +52,7 @@ a single job, and do not announce the choice.
 the user's video is a local file and you are on the hosted server, do not try
 `video_path` — it is not a parameter there. Upload the file with the hosted
 server's `create_upload_url` tool and pass the `file_url` it returns as
-`video_url` (steps in [preflight](../references/preflight.md), Step 4), or use
+`video_url` (steps in [local files](references/local-files.md)), or use
 the CLI or an SDK.
 
 ## Quick Start

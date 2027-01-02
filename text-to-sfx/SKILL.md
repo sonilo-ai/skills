@@ -104,7 +104,7 @@ The prompt is the only input — there is no footage to map. Describe the action
 and the materials directly, and combine elements: "Heavy rain on a tin roof"
 beats "Rain"; "Cinematic braam, horror" or "8-bit retro jump sound" for
 stylized cues. The same materials vocabulary and sound-bundle thinking as the
-video path applies: [references/sfx-prompting.md](../references/sfx-prompting.md).
+video path applies: [references/sfx-prompting.md](references/sfx-prompting.md).
 
 Generate once and iterate on the prompt, not on rerolls — failed runs
 auto-refund, but your own retry is a new charge.

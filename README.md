@@ -102,13 +102,14 @@ version, reinstall under the new name — the old ones no longer exist:
 Sonilo needs no prompt — the video is the context. When you want control, a
 structured audio brief adds your intent (genre, the moment that must hit,
 the sounds that must not appear) on top of what the model reads from the
-cut. That guidance is folded into the skills themselves (ported from
+cut. Each skill carries its own copy of the guidance it uses, so it also works when installed on its own (ported from
 [sonilo-prompt-assist](https://github.com/sonilo-ai/sonilo-prompt-assist),
 now deprecated in favor of this repo):
 
 - [references/preflight.md](./references/preflight.md) — pre-flight before any paid call: inspect the video, duration caps, credits, verification
 - [references/music-prompting.md](./references/music-prompting.md) — style-prompt craft for `video_to_music`
 - [references/sfx-prompting.md](./references/sfx-prompting.md) — action map → segments craft for `video_to_sfx`
+- [references/local-files.md](./references/local-files.md) — using a file from your computer with the hosted server
 - [references/api-claims.md](./references/api-claims.md) — verified API behavior the guidance relies on
 
 ## Configuration
