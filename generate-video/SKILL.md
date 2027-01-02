@@ -95,7 +95,7 @@ scene.
 
 **Pictures on the user's computer:** upload them with `create_upload_url`
 (`.jpg`, `.jpeg`, `.png` or `.webp`; steps in
-[preflight](../references/preflight.md), Step 4) and pass the `file_url`.
+[local files](references/local-files.md)) and pass the `file_url`.
 
 ## Prompting
 

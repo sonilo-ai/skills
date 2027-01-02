@@ -18,10 +18,12 @@ Muse Code plugin (`.muse-plugin/`) and a Cursor plugin (`.cursor-plugin/`).
 
 ```
 <skill>/SKILL.md          one directory per skill; directory name == frontmatter `name`
-references/               shared guidance the skills link to
+<skill>/references/       copies of the shared files that skill links to; never edit these
+references/               shared guidance, the originals
   api_reference.md        one-page REST reference (base URL, every endpoint, errors)
   api-claims.md           API behaviour verified against the backend
   preflight.md            checks to run before any paid call
+  local-files.md          uploading a local file to the hosted server
   music-prompting.md, sfx-prompting.md
 tests/validate.py         the whole test suite
 tests/tool_surface.json   recorded tool names, parameters, defaults, CLI flags, banned tokens
@@ -36,6 +38,7 @@ evals/routing/            trigger evals: does the right skill load for a query
 ```bash
 python -m pip install PyYAML
 python tests/validate.py             # offline; CI runs this on every push and PR
+python tests/validate.py --sync      # after editing references/: copy it into the skills
 pip install sonilo-mcp
 python tests/validate.py --refresh   # re-read the local tool surface from the installed package
 ```
@@ -48,6 +51,10 @@ skills describe change in other repos.
 
 - A skill's `name` must equal its directory name; the description must stay
   under 1024 characters and mention Sonilo, or it never routes.
+- `npx skills add` installs only the skill's own directory. Link to shared
+  guidance as `references/<file>.md`, edit the original in the top-level
+  `references/`, then run `--sync`. A link to `../references/` fails the check;
+  a link to another skill (`../account`) is fine.
 - Any tool, parameter, default or `sonilo <subcommand> --flag` you write in a
   `SKILL.md`, `README.md` or `references/*.md` is checked against
   `tests/tool_surface.json`. If the upstream tool changed, update the surface

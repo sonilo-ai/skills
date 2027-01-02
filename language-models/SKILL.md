@@ -76,7 +76,7 @@ add one, comes separately.
 | `model` | string | — | Required. An `id` from `list_models`. |
 | `prompt` | string | — | Required. Up to 400,000 characters together with `system`. |
 | `system` | string | — | Instructions for the model. |
-| `image_urls` | list[str] | — | Pictures for the model to look at, only when `takes_images` is true. Upload a local picture with `create_upload_url` (steps in [preflight](../references/preflight.md), Step 4). |
+| `image_urls` | list[str] | — | Pictures for the model to look at, only when `takes_images` is true. Upload a local picture with `create_upload_url` (steps in [local files](references/local-files.md)). |
 | `max_tokens` | integer | `32768`, or the model's own limit if lower | The most the answer may use, thinking included. Up to the model's `max_output_tokens`. Lower it to limit the cost. |
 | `reasoning_effort` | string | the model's own | One of the model's `reasoning_efforts`. Lower is faster and cheaper. |
 

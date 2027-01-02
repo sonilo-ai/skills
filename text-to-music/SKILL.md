@@ -148,7 +148,7 @@ too ("builds for 10 s, drops, outro"), since there is no cut to infer it from.
 Name exclusions explicitly — the sounds that must not appear.
 
 The same craft vocabulary applies as for video scoring, minus the video
-pre-flight: [references/music-prompting.md](../references/music-prompting.md).
+pre-flight: [references/music-prompting.md](references/music-prompting.md).
 
 Generate once and iterate on the prompt, not on rerolls — failed runs
 auto-refund, but your own retry is a new charge.

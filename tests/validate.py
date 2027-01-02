@@ -24,7 +24,13 @@ What it checks:
      skills, at the same version, as the Claude Code one, and point at the
      hosted server.
 
+  6. Self-contained skills — `npx skills add` installs a skill's own directory
+     and nothing else, so every file a skill links to has to be inside it. The
+     shared guidance is written once in references/ and copied by --sync.
+
 Run: python tests/validate.py            # offline, this is what CI runs
+     python tests/validate.py --sync     # copy references/ into the skills that
+                                         # link to them, then check
      python tests/validate.py --refresh  # regenerate the local surface from an
                                          # installed sonilo-mcp, then check
 Requires PyYAML so the frontmatter is parsed exactly as YAML, not approximated
@@ -402,6 +408,75 @@ def check_plugin_manifests() -> None:
         fail(where, f"mcpServers should be exactly the hosted server {HOSTED_MCP_URL}, got {servers}")
 
 
+RELATIVE_LINK = re.compile(r"\]\((?!https?://|#|mailto:)([^)\s#]+)(?:#[^)]*)?\)")
+
+
+def wanted_references(skill_dir: Path) -> set[str]:
+    """Names of the shared files a skill needs: those its SKILL.md links to in
+    its own references/, and those these link to in turn."""
+    found: set[str] = set()
+    queue = re.findall(r"\]\((?:\./)?references/([\w-]+\.md)", (skill_dir / "SKILL.md").read_text())
+    while queue:
+        name = queue.pop()
+        if name in found:
+            continue
+        found.add(name)
+        source = ROOT / "references" / name
+        if source.exists():
+            queue += re.findall(r"\]\(\./([\w-]+\.md)", source.read_text())
+    return found
+
+
+def sync_references() -> None:
+    """Write each skill's copies of the shared files it links to."""
+    for skill in sorted(ROOT.glob("*/SKILL.md")):
+        folder, want = skill.parent / "references", wanted_references(skill.parent)
+        for name in sorted(want):
+            source = ROOT / "references" / name
+            if not source.exists():
+                continue  # check_self_contained reports it
+            folder.mkdir(exist_ok=True)
+            (folder / name).write_bytes(source.read_bytes())
+        for extra in folder.glob("*.md") if folder.exists() else []:
+            # Only our own leftovers: a file that exists nowhere else is kept.
+            if extra.name not in want and (ROOT / "references" / extra.name).exists():
+                extra.unlink()
+
+
+def check_self_contained() -> None:
+    """A link out of the skill's directory is dead once the skill is installed.
+
+    Eleven skills shipped `../references/...` links until 2.7.1: they
+    worked in this repo and in the Claude Code plugin, which carry the whole
+    tree, and nowhere that `npx skills add` had been run. Links to a sibling
+    skill (`../account`) are allowed: they name another skill to load.
+    """
+    skills = {p.parent.name for p in ROOT.glob("*/SKILL.md")}
+    for skill in sorted(ROOT.glob("*/SKILL.md")):
+        base, want = skill.parent, wanted_references(skill.parent)
+        for path in [skill, *sorted((base / "references").glob("*.md"))]:
+            rel = str(path.relative_to(ROOT))
+            for link in RELATIVE_LINK.findall(path.read_text()):
+                if re.fullmatch(r"\.\./[\w-]+/?", link) and link.strip("./") in skills and path == skill:
+                    continue
+                target = (path.parent / link).resolve()
+                if not target.is_relative_to(base.resolve()):
+                    fail(rel, f"links to {link!r}, outside the skill's directory — it is not there "
+                              "once the skill is installed. Link to references/<file>.md and run "
+                              "`python tests/validate.py --sync`")
+                elif not target.exists():
+                    fail(rel, f"links to {link!r}, which does not exist — run "
+                              "`python tests/validate.py --sync`")
+        for name in sorted(want):
+            source, copy = ROOT / "references" / name, base / "references" / name
+            if source.exists() and copy.exists() and source.read_bytes() != copy.read_bytes():
+                fail(str(copy.relative_to(ROOT)), f"differs from references/{name} — edit that one, then run "
+                                                  "`python tests/validate.py --sync`")
+        for copy in sorted((base / "references").glob("*.md")):
+            if copy.name not in want:
+                fail(str(copy.relative_to(ROOT)), "nothing in this skill links to it")
+
+
 def refresh_local_surface(surface: dict) -> None:
     """Regenerate the `local` block by introspecting an installed sonilo-mcp."""
     import asyncio
@@ -429,6 +504,8 @@ def main() -> int:
     surface = json.loads(SURFACE.read_text())
     if "--refresh" in sys.argv:
         refresh_local_surface(surface)
+    if "--sync" in sys.argv:
+        sync_references()
 
     docs = {p: p.read_text() for p in markdown_files()}
     for skill in sorted(ROOT.glob("*/SKILL.md")):
@@ -441,6 +518,7 @@ def main() -> int:
     check_banned_tokens(surface, docs)
     check_key_prefix(docs)
     check_plugin_manifests()
+    check_self_contained()
 
     for line in notes:
         print(f"note: {line}")

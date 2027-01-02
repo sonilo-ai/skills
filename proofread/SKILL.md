@@ -63,7 +63,7 @@ back on the task and you fetch them yourself. If the user's video is a local
 file and you are on the hosted server, do not try `video_path` — it is not a
 parameter there. Upload the file with the hosted server's `create_upload_url`
 tool and pass the `file_url` it returns as `video_url` (steps in
-[preflight](../references/preflight.md), Step 4), or use the CLI or an SDK.
+[local files](references/local-files.md)), or use the CLI or an SDK.
 
 Unlike `dubbing`, this call is quick: a few-minute clip with a handful of
 languages typically finishes in well under a minute, so the ordinary timeout is

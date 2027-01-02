@@ -135,8 +135,8 @@ Before a paid call: probe the exact duration and existing audio, respect the
 **480 s** cap (over = 422 reject, never truncated), and get sign-off — failed
 runs auto-refund, but your own retry is a new charge.
 
-- Full pre-flight (inspect the video, caps, credits, verification): [references/preflight.md](../references/preflight.md)
-- Action-map craft (scene bed, sound bundles, materials vocabulary, segment rules): [references/sfx-prompting.md](../references/sfx-prompting.md)
+- Full pre-flight (inspect the video, caps, credits, verification): [references/preflight.md](references/preflight.md)
+- Action-map craft (scene bed, sound bundles, materials vocabulary, segment rules): [references/sfx-prompting.md](references/sfx-prompting.md)
 
 ## Workflow Tips
 

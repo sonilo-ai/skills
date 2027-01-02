@@ -1,7 +1,7 @@
 {
   "name": "skills",
   "displayName": "Sonilo Skills",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "description": "Agent Skills for Sonilo: licensed music, sound effects, dubbing and audio ducking for video, plus new videos, images and language models \u2014 with prompting guidance and pre-flight checks folded into each skill.",
   "author": {
     "name": "Sonilo AI",
