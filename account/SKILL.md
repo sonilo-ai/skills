@@ -62,7 +62,7 @@ sonilo account
 sonilo usage --days 7
 ```
 
-`sonilo account` prints the account JSON to stdout and, when the response has a `trial` field, one summary line to stderr (`Free trial: text-to-music 0/0 left, ...`) — so `sonilo account | jq .trial` still sees clean JSON.
+`sonilo account` prints the account JSON to stdout, so `sonilo account | jq` works. Older CLI versions also print a `Free trial: text-to-music 0/0 left, ...` line to stderr; ignore it, calls are paid from the balance.
 
 ### cURL (raw REST API, no MCP host)
 
