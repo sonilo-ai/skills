@@ -170,7 +170,8 @@ guide before writing that code:
 
 ## Coding agents
 
-Claude Code runs on any model here except GPT, with these variables:
+Both need a model that can stream, so not MiniMax M4 Highspeed. Claude Code does
+not run on the GPT models here. Its settings:
 
 ```bash
 export ANTHROPIC_BASE_URL=https://api.sonilo.com
@@ -180,7 +181,7 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL=minimax-m4
 export ENABLE_TOOL_SEARCH=false
 ```
 
-Codex runs on any model here, GPT included, through a provider with
+Codex also runs on the GPT models, through a provider with
 `base_url = "https://api.sonilo.com/v1"` and `wire_api = "responses"`. Read
 [Coding agents](https://platform.sonilo.com/docs/chat#coding-agents) first, and
 the [GPT guide](https://platform.sonilo.com/docs/gpt) for a GPT model.
