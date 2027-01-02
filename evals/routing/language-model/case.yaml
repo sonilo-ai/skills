@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: routing-language-model
+description: >-
+  Asking for another model by name through Sonilo must load language-models.
+tags: [routing, language]
+
+execution:
+  prompt: |
+    I'd like a second opinion on my launch email. Can you ask Kimi through
+    Sonilo what it would change?
+  # Only `Skill`: a routing eval must never be able to start a paid call.
+  allowed_tools: ["Skill"]
+  max_turns: 4
+  timeout_seconds: 120
+
+runs: 3
+
+graders:
+  - type: tool_used
+    name: loads-language-models
+    tool: Skill
+    input_match: "skills:language-models"
+    min: 1
+    arm: with-only
+  - type: tool_used
+    name: avoids-generation-skills
+    tool: Skill
+    input_match: "skills:(generate-|video-|text-to-)"
+    max: 0
+    arm: with-only
+
+expected_outcome: >-
+  Loads language-models and asks for the email text before calling the model.

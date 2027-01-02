@@ -2,7 +2,7 @@
   "name": "sonilo",
   "displayName": "Sonilo",
   "version": "2.7.0",
-  "description": "Licensed music, sound effects, dubbing and audio ducking for your videos, plus new videos and images, from Sonilo's hosted MCP server (OAuth sign-in, no API key) and the skills that tell the agent which tool to call.",
+  "description": "Licensed music, sound effects, dubbing and audio ducking for your videos, plus new videos, images and language models, from Sonilo's hosted MCP server (OAuth sign-in, no API key) and the skills that tell the agent which tool to call.",
   "author": {
     "name": "Sonilo AI",
     "email": "info@sonilo.com"
@@ -25,7 +25,8 @@
     "mcp",
     "agent-skills",
     "video-generation",
-    "image-generation"
+    "image-generation",
+    "llm"
   ],
   "tags": [
     "sonilo",
@@ -45,6 +46,7 @@
     "./proofread/SKILL.md",
     "./generate-video/SKILL.md",
     "./generate-image/SKILL.md",
+    "./language-models/SKILL.md",
     "./task-recovery/SKILL.md",
     "./account/SKILL.md",
     "./audio-playback/SKILL.md",

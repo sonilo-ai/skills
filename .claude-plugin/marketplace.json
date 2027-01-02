@@ -4,12 +4,12 @@
     "name": "Sonilo AI",
     "email": "info@sonilo.com"
   },
-  "description": "Sonilo — Agent Skills for licensed music, sound effects, dubbing and audio ducking matched to your video, plus new videos and images.",
+  "description": "Sonilo — Agent Skills for licensed music, sound effects, dubbing and audio ducking matched to your video, plus new videos, images and language models.",
   "plugins": [
     {
       "name": "skills",
       "source": "./",
-      "description": "Agent Skills for Sonilo's licensed music, sound effects, dubbing and audio ducking, plus new videos and images.",
+      "description": "Agent Skills for Sonilo's licensed music, sound effects, dubbing and audio ducking, plus new videos, images and language models.",
       "category": "productivity"
     }
   ]

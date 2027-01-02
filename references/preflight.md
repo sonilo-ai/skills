@@ -1,8 +1,8 @@
 # Sonilo generation pre-flight
 
 **Scope: video inputs** (`video_to_music`, `video_to_sfx`, `video_to_sound`).
-Step 4 also has the upload steps for pictures used by `generate_video` and
-`generate_image`.
+Step 4 also has the upload steps for pictures used by `generate_video`,
+`generate_image` and `chat`.
 `text_to_music` / `text_to_sfx` have no video to inspect — skip Steps 1–2;
 credits (Step 3) and verification still apply. Prompt craft for text inputs
 lives in [music-prompting.md](./music-prompting.md).

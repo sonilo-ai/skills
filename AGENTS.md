@@ -7,7 +7,7 @@ skills to call Sonilo.
 
 Agent Skills (per the [Agent Skills spec](https://agentskills.io/specification))
 for the Sonilo API: music, sound effects, dubbing and audio ducking, plus new
-videos and images on the hosted MCP server. There is no
+videos, images and language models on the hosted MCP server. There is no
 build and no runtime code: every skill is a `SKILL.md` describing tools that
 live in other repos (the local `sonilo-mcp` server, the hosted MCP server at
 `https://api.sonilo.com/mcp`, the `sonilo` CLI and the SDKs). The same
@@ -120,6 +120,8 @@ The `setup-api-key` skill walks a user through this.
   service.
 - Music plus SFX for one video is `video_to_sound` (one charge), not
   `video_to_music` + `video_to_sfx` (two).
+- `chat` asks another language model and is paid per token. Use it only when the
+  user asks for another model; answer everything else yourself.
 - A new video is the dearest single call here. Check `list_models`, name the
   model, and never start the same job twice: poll `get_model_result`.
 - Only call a paid tool when the user asked for it. `trial[service].remaining`
@@ -139,4 +141,3 @@ The `setup-api-key` skill walks a user through this.
 | 422 | Over a length cap, bad `segments`, unsupported language | Fix the input; nothing was charged |
 | 429 `rate_limit_exceeded` | Requests per minute or concurrent generations | RPM: wait a full minute. Concurrency: wait for a running task to finish |
 | 503 | Video analysis or proofread temporarily disabled | Try later |
-| 404 on `/v1/tasks/{id}` | Wrong id, or the call returned audio directly and has no task | Check the id |

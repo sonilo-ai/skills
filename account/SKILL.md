@@ -75,7 +75,7 @@ curl "https://api.sonilo.com/v1/account/usage?days=7" -H "Authorization: Bearer 
 
 | Tool | Description |
 |------|-------------|
-| `get_account_services()` | Available services, rate/concurrency limits, discount factor, and max video upload size. Does not list the video and image models: for those, the hosted server has `list_models`. |
+| `get_account_services()` | Available services, rate/concurrency limits, discount factor, and max video upload size. Does not list the video, image and language models: for those, the hosted server has `list_models`. |
 | `get_usage(days=30)` | Usage summary and per-day breakdown. `days` is 1–365. |
 
 ## `get_account_services` Response Shape
@@ -101,7 +101,7 @@ curl "https://api.sonilo.com/v1/account/usage?days=7" -H "Authorization: Bearer 
 ## Workflow Tips
 
 - **Check before you generate.** If you're unsure a paid tool is available on the account, call `get_account_services()` and look for it in `available_services`. Do not refuse a call because `trial[service].remaining` is `0`.
-- **A `402` needs money, not a retry.** `insufficient_balance` means the balance is too low. `free_credit_model` means the account is still on its $1 free credit, which does not cover `generate_video`, `dubbing`, `proofread`, `analyze_video` or some image models; nothing was charged. Tell the user which one it is and that adding money at https://platform.sonilo.com/dashboard/billing fixes it.
+- **A `402` needs money, not a retry.** `insufficient_balance` means the balance is too low. `free_credit_model` means the account is still on its $1 free credit, which does not cover `generate_video`, `dubbing`, `proofread`, `analyze_video` or some image and language models; nothing was charged. Tell the user which one it is and that adding money at https://platform.sonilo.com/dashboard/billing fixes it.
 - **`trial_exhausted`** (`402`) means free calls were on for that service and are used up. It is not returned while free calls are off.
 - **Usage reconciliation:** if a generation timed out or failed, use `get_usage` to confirm whether the backend actually completed (and charged) it, rather than assuming nothing happened.
 - Rate-limited (`429`)? `get_account_services()` reports `rpm_limit` and `concurrency_limit` so you can tell the user what ceiling they hit.

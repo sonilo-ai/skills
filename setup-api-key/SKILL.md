@@ -1,6 +1,6 @@
 ---
 name: setup-api-key
-description: Guides users through connecting to Sonilo — signing in with `sonilo login` (OAuth, no key), the hosted OAuth server that also makes videos and images, or an API key for CI and headless use. Use when the user needs to configure Sonilo, wants to sign in or connect their Sonilo account, when Sonilo tools are missing, or when a call fails because no key or credential is available. First checks what already works, and only runs full setup when needed.
+description: Guides users through connecting to Sonilo — signing in with `sonilo login` (OAuth, no key), the hosted OAuth server that also runs video, image and language models, or an API key for CI and headless use. Use when the user needs to configure Sonilo, wants to sign in or connect their Sonilo account, when Sonilo tools are missing, or when a call fails because no key or credential is available. First checks what already works, and only runs full setup when needed.
 license: MIT
 compatibility: Requires internet access to platform.sonilo.com and api.sonilo.com. Exact requirement depends on the chosen path — a CLI install plus a browser for `sonilo login`, `claude mcp add`/`/plugin install` for MCP, or just `pip`/`npm` for the SDKs.
 ---
@@ -12,13 +12,13 @@ Guide the user through connecting to Sonilo. There are several ways in — pick 
 | Path | Needs an API key? | Best for |
 |---|---|---|
 | **A. `sonilo login`** (CLI sign-in, credential shared with the local MCP server) | No — OAuth in the browser | Anyone on a machine with a browser. One sign-in covers the CLI *and* `uvx sonilo-mcp`, so the MCP config carries no secret. |
-| **B. Hosted server** (`https://api.sonilo.com/mcp`, added directly or by a plugin) | No — OAuth sign-in | Anyone who wants nothing running locally, and **everyone who wants new videos or images**: only this server has those tools. |
+| **B. Hosted server** (`https://api.sonilo.com/mcp`, added directly or by a plugin) | No — OAuth sign-in | Anyone who wants nothing running locally, and **everyone who wants new videos, images or another language model**: only this server has those tools. |
 | **C. API key** (`SONILO_API_KEY`) | Yes | CI, containers, headless boxes, and anyone who prefers holding a key. Works with every client. |
 
 Choosing:
 
 - On a machine with a browser and any MCP host → **Path A**. It is the shortest path and leaves no secret in a config file.
-- The user wants to make videos or images, or wants nothing local → **Path B**.
+- The user wants to make videos or images, or ask another language model, or wants nothing local → **Path B**.
 - No browser (CI, a container, a remote box), or the user says they already have a key → **Path C**.
 - Not working through an agent at all (writing code, scripting a shell) → **Path D** at the end; the MCP configuration in A–C does not apply.
 
@@ -31,7 +31,7 @@ concluding that nothing is set up.
 
 1. **MCP:** is a `sonilo` MCP server connected (any Sonilo tool, e.g. `text_to_music` or `get_account_services`, available to call)? If so, call the free, read-only `get_account_services()`.
 2. **CLI:** if there are no Sonilo tools, run `sonilo account` — the same free, read-only call as above. Exit code 0 means the CLI is installed, signed in, and reaching the API, and the skills can drive it directly. **Do not probe with `sonilo whoami`:** it exits 0 even when signed out, so it cannot separate the two states, and on an account with no display name it prints an empty `account:` line that reads like a broken credential. It is worth running only to *show* which account is active, never to decide.
-3. **Either one succeeds:** Sonilo is configured and working. Say so and stop. Ask only whether they want to rotate credentials. **One exception:** the user wants a new video or image and there is no `generate_video` or `generate_image` tool. Then only the local server or the CLI is set up, and they need the hosted server too: go to Path B.
+3. **Either one succeeds:** Sonilo is configured and working. Say so and stop. Ask only whether they want to rotate credentials. **One exception:** the user wants a new video or image, or an answer from another language model, and there is no `generate_video`, `generate_image` or `chat` tool. Then only the local server or the CLI is set up, and they need the hosted server too: go to Path B.
 4. **Fails with 401:** authentication is stale, not missing. If they signed in with `sonilo login`, the key may have expired (90 days) or been revoked — `sonilo login` again fixes it. Otherwise the key is wrong: continue at Path C.
 5. **Neither responds:** nothing is connected — pick a path below and run it. MCP is the better default (it needs no shell, and it is the only transport that survives a dubbing job's two-hour poll), but a CLI that is installed and signed in is a complete setup on its own; do not make someone configure MCP they will not use.
 

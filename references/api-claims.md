@@ -161,7 +161,7 @@ Recorded 2026-10-08 from sonilo-api-dashboard#407, ahead of its deploy. Live on 
 - [x] **Uploads are temporary**: removed 7 days after upload. Not storage, and not a link to hand the user as a deliverable.
 - [x] Verified end to end before the PR: a 25 s / 12 MB local clip uploaded with `curl -T`, then `video_to_music(video_url=file_url)` returned a finished track.
 
-## Videos and images (hosted MCP only)
+## Videos, images and language models (hosted MCP only)
 
 Recorded 2027-01-01 from `backend/app/mcp_server.py` and `services/mcp_models.py`, live since
 2026-12-28. Read from the source, not from a paid run made for this repo.
@@ -177,6 +177,9 @@ Recorded 2027-01-01 from `backend/app/mcp_server.py` and `services/mcp_models.py
   `last_frame_url` needs `first_frame_url`; a first frame and `reference_image_urls` cannot be
   combined. Prompt up to 5,000 characters.
 - [x] `generate_image` defaults: the model's first resolution (`1K`) and `1:1`.
+- [x] `chat` defaults: 32,768 output tokens, thinking included. `prompt` and `system` together up to
+  400,000 characters. It waits about 40 seconds, then answers `processing` with a `task_id`; the late
+  answer is kept for 24 hours. GPT models are not in this tool: they run over `POST /v1/responses`.
 - [x] The expected cost is held at the start and settled at the end. A failed or refused job is not
   charged.
 - [x] **A daily limit per account** applies to these tools, separate from the music and sound tools,

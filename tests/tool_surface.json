@@ -568,6 +568,12 @@
     "generate_image": [
       "resolution",
       "reference_image_urls"
+    ],
+    "chat": [
+      "system",
+      "image_urls",
+      "max_tokens",
+      "reasoning_effort"
     ]
   },
   "banned_tokens": {
